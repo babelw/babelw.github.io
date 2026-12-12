@@ -120,7 +120,8 @@ votre dossier racine/
     │   │   ├── traductions/                                      suggestion
     │   │   ├── notes/        notes de recherche, carnets         suggestion
     │   │   ├── cours/        pédagogie                           suggestion
-    │   │   └── projets/      dossiers artistiques                suggestion
+    │   │   ├── projets/      dossiers artistiques                suggestion
+    │   │   └── archives/     lettres, entretiens, documents      suggestion
     │   └── autres/                                               VOUS
     │       ├── textes/       livres, articles, entretiens        suggestion
     │       ├── images/       archives iconographiques            suggestion
@@ -148,10 +149,10 @@ Ne faites rien pour l'instant : ces gestes sont repris dans l'ordre à la partie
 3. Les sous-dossiers ci-dessus sont des suggestions. Si vos documents sont déjà rangés autrement, copiez vos dossiers tels quels.
 4. **Ne rien renommer, ne rien convertir.** Tous les formats courants vont : PDF, Word, Pages, texte, EPUB, pages web, images.
 
-**La seule décision qui vous revient : « moi » ou « les autres ».** Elle gouverne tout le reste, et Claude ne peut pas toujours la deviner.
+**La seule décision qui vous revient : « à moi » ou « aux autres ».** Elle gouverne tout le reste, et Claude ne peut pas toujours la deviner.
 
-- **`sources/moi`** : ce que vous avez écrit, traduit, conçu. C'est votre pensée et votre style. Claude s'en sert pour savoir ce que vous avez déjà dit, pour ne pas vous l'attribuer à tort, et pour apprendre votre manière d'écrire.
-- **`sources/autres`** : ce que d'autres ont produit. Claude le cite, le résume, le discute, sans le confondre avec vos positions.
+- **`sources/moi`** : tout ce qui est à vous. D'abord ce que vous avez écrit, traduit, conçu : c'est votre pensée et votre style, et Claude s'en sert pour savoir ce que vous avez déjà dit et apprendre votre manière d'écrire. Ensuite ce que vous détenez sans en être l'auteur : lettres reçues, entretiens, archives. Claude note qui les a faits, pour ne pas vous les attribuer.
+- **`sources/autres`** : les œuvres publiées des autres. Claude les cite, les résume, les discute, sans les confondre avec vos positions.
 - Une **traduction** de vous est à la fois votre texte et celui d'un autre. Rangez-la dans `moi/traductions` ; l'original va dans `autres`, et Claude relie les deux.
 - Un doute ? Mettez dans `autres` et dites-le.
 
@@ -509,8 +510,9 @@ date_added: "2026-01-15"
 ---
 
 kind (nature) et dossier dans Babel/wiki/ :
-- reference : document d'autrui (sources/)
-- source : matériau à moi ou de première main (sources/)
+- reference : document de Babel/sources/autres : œuvre publiée d'autrui (fiche dans wiki/sources/)
+- source : document de Babel/sources/moi : tout ce qui est à moi, que j'en sois l'auteur ou le détenteur
+  (écrits, lettres, entretiens, archives) (fiche dans wiki/sources/)
 - concept : idée attachée à un nom ; thesis : affirmation contestable (concepts/)
 - entity : personne, collectif, œuvre, lieu, événement (entities/)
 
@@ -603,8 +605,8 @@ dire ce qui reste en suspens.
 
 | `kind` | Une fiche pour… | Dossier |
 |---|---|---|
-| `reference` | un document d'autrui, publié ou citable | `sources/` |
-| `source` | un matériau de la personne, ou de première main (archive, entretien, carnet) | `sources/` |
+| `reference` | un document de `sources/autres` : une œuvre publiée d'autrui | `sources/` |
+| `source` | un document de `sources/moi` : tout ce qui est à la personne, qu'elle en soit l'auteur ou le détenteur (écrits, lettres, entretiens, archives) | `sources/` |
 | `concept` | une idée développée, attachée à un nom réutilisable | `concepts/` |
 | `thesis` | une affirmation que l'on pourrait contester | `concepts/` |
 | `entity` | une personne, un collectif, une œuvre, un lieu, un événement | `entities/` |
