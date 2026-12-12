@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Babel : un wiki conceptuel avec Claude</title>
+<meta name="claude:search" content="Guide en français pour construire un wiki conceptuel et un index sémantique avec Claude : principes, installation pas à pas, usage quotidien et programmes. Le texte source au format Markdown peut être téléchargé ou copié.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* plan : sommaire fixe à gauche, colonne de lecture ; sur petit écran le sommaire se replie */
+:root{--fond:#f6f7f8;--feuille:#ffffff;--encre:#1c2230;--gris:#5d6678;--trait:#d9dde5;--accent:#2f4b8f;--vous:#8a5a0b;--code:#eef0f5;
+--texte:'Literata',Georgia,'Times New Roman',serif;--mono:'IBM Plex Mono',Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fond:#12151c;--feuille:#171b24;--encre:#e4e7ee;--gris:#9aa3b5;--trait:#2c3342;--accent:#9db4f0;--vous:#e0ae5c;--code:#1f2430;color-scheme:dark}}
+:root[data-theme="dark"]{--fond:#12151c;--feuille:#171b24;--encre:#e4e7ee;--gris:#9aa3b5;--trait:#2c3342;--accent:#9db4f0;--vous:#e0ae5c;--code:#1f2430;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.65 var(--texte)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{border-bottom:1px solid var(--trait);background:var(--feuille);padding:40px 20px 28px}
+.tete{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+header h1{margin:0;font-size:2.1rem;line-height:1.2;font-weight:600;text-wrap:balance}
+header p{margin:8px 0 0;color:var(--gris)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 14px/1 var(--mono);border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:4px;padding:11px 14px;cursor:pointer}
+button.fort{background:var(--accent);color:var(--feuille)}
+#etat{flex-basis:100%;min-height:1.4em;font-size:14px;color:var(--gris);text-align:right}
+.page{max-width:1120px;margin:0 auto;padding:28px 20px 80px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+nav{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;font-size:14px;line-height:1.4}
+nav summary{font-weight:600;cursor:pointer;margin-bottom:10px}
+nav ol,nav ul{list-style:none;margin:0;padding:0}
+nav>details>ol>li{margin-bottom:12px}
+nav>details>ol>li>a{font-weight:600}
+nav ul{border-left:1px solid var(--trait);margin-top:5px;padding-left:10px}
+nav li li{margin:4px 0}
+nav a{color:var(--encre);text-decoration:none}
+nav a:hover{color:var(--accent);text-decoration:underline}
+main{background:var(--feuille);border:1px solid var(--trait);border-radius:6px;padding:12px clamp(18px,4vw,56px) 40px;min-width:0}
+main>*{max-width:68ch}
+main h1{font-size:1.65rem;line-height:1.25;margin:56px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--accent);font-weight:600;max-width:none}
+main h1:first-child{margin-top:24px}
+main h2{font-size:1.28rem;line-height:1.3;margin:38px 0 10px;font-weight:600;color:var(--accent)}
+main h3{font-size:1.05rem;margin:26px 0 8px;font-weight:600}
+main h4{font-size:1rem;font-style:italic;margin:20px 0 6px}
+h1,h2,h3{scroll-margin-top:12px;text-wrap:balance}
+li{margin:4px 0}
+.qui{font:500 .76em var(--mono);border:1px solid currentColor;border-radius:3px;padding:0 5px;white-space:nowrap}
+.qui.vous{color:var(--vous)}.qui.claude{color:var(--accent)}
+.tableau{overflow-x:auto;max-width:none;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th,td{border:1px solid var(--trait);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+code{font:.85em var(--mono);background:var(--code);border-radius:3px;padding:1px 4px}
+.bloc{position:relative;max-width:none;margin:14px 0}
+pre{background:var(--code);border:1px solid var(--trait);border-radius:5px;padding:40px 14px 14px;overflow-x:auto;font-size:13.5px;line-height:1.5;margin:0}
+pre code{background:none;padding:0;font-size:1em}
+.bloc button{position:absolute;top:8px;right:8px;padding:6px 9px;font-size:12px;background:var(--feuille)}
+@media (max-width:820px){.page{grid-template-columns:1fr;gap:16px}nav{position:static;max-height:none}#etat{text-align:left}header h1{font-size:1.6rem}}
+@media print{nav,.actions,.bloc button{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header><div class="tete">
+<div><h1>Babel : un wiki conceptuel avec Claude</h1><p>Wiki documentaire et index sémantique : principes, construction, installation</p></div>
+<div class="actions">
+<button type="button" class="fort" id="telecharger">Télécharger le .md</button>
+<button type="button" id="copier">Copier le .md</button>
+<div id="etat" role="status"></div>
+</div>
+</div></header>
+<div class="page">
+<nav aria-label="Sommaire"><details open id="plan"><summary>Sommaire</summary><ol><li><a href="#comment-lire-ce-document">Comment lire ce document</a></li><li><a href="#comprendre">1. Comprendre</a><ul><li><a href="#le-problème">Le problème</a></li><li><a href="#le-wiki-la-mémoire-de-ce-que-lon-a-compris">Le wiki : la mémoire de ce que l’on a compris</a></li><li><a href="#le-rag-retrouver-par-le-sens">Le RAG : retrouver par le sens</a></li><li><a href="#comment-les-deux-travaillent-ensemble">Comment les deux travaillent ensemble</a></li><li><a href="#au-départ-puis-au-fil-du-temps">Au départ, puis au fil du temps</a></li><li><a href="#les-limites-sans-détour">Les limites, sans détour</a></li></ul></li><li><a href="#vos-dossiers-et-vos-documents">2. Vos dossiers et vos documents</a><ul><li><a href="#larborescence-complète">L’arborescence complète</a></li><li><a href="#vous-ce-que-vous-préparez">VOUS : ce que vous préparez</a></li><li><a href="#claude-ce-quil-fait-de-vos-documents">CLAUDE : ce qu’il fait de vos documents</a></li><li><a href="#images-sons-films">Images, sons, films</a></li><li><a href="#droits-et-confidentialité">Droits et confidentialité</a></li><li><a href="#les-règles-de-babel-claude.md">Les règles de Babel : CLAUDE.md</a></li></ul></li><li><a href="#installation-pas-à-pas">3. Installation, pas à pas</a><ul><li><a href="#étape-1-créer-les-dossiers-finder">Étape 1 — créer les dossiers (Finder)</a></li><li><a href="#étape-2-copier-vos-documents-finder">Étape 2 — copier vos documents (Finder)</a></li><li><a href="#étape-3-copier-ce-guide-finder">Étape 3 — copier ce guide (Finder)</a></li><li><a href="#étape-4-installer-les-outils">Étape 4 — installer les outils</a></li><li><a href="#étape-5-faire-connaissance">Étape 5 — faire connaissance</a></li><li><a href="#étape-6-rendre-le-fonds-interrogeable">Étape 6 — rendre le fonds interrogeable</a></li><li><a href="#étape-7-faire-les-fiches">Étape 7 — faire les fiches</a></li></ul></li><li><a href="#au-quotidien">4. Au quotidien</a><ul><li><a href="#les-quatre-formules">Les quatre formules</a></li><li><a href="#exemples-de-demandes">Exemples de demandes</a></li></ul></li><li><a href="#facultatif-le-dossier-de-travail-collaboratif">5. Facultatif : le dossier de travail collaboratif</a></li><li><a href="#cahier-des-charges-pour-claude">6. Cahier des charges — pour Claude</a><ul><li><a href="#installation">6.1 Installation</a></li><li><a href="#modèle-de-babelclaude.md">6.2 Modèle de Babel/CLAUDE.md</a></li><li><a href="#traiter-le-fonds">6.3 Traiter le fonds</a></li><li><a href="#le-wiki-nature-origine-forme">6.4 Le wiki : nature, origine, forme</a></li><li><a href="#les-fiches">6.5 Les fiches</a></li><li><a href="#chercher-et-faire-entrer-une-nouvelle-référence">6.6 Chercher et faire entrer une nouvelle référence</a></li><li><a href="#lindex-sémantique">6.7 L’index sémantique</a></li><li><a href="#les-programmes">6.8 Les programmes</a></li></ul></li></ol></details></nav>
+<main>
+<h1 id="comment-lire-ce-document">Comment lire ce document</h1>
+<div class="tableau"><table>
+
+<thead>
+<tr>
+<th>Partie</th>
+<th>Contenu</th>
+<th>Pour qui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Comprendre</td>
+<td>les principes, le fonctionnement, les limites</td>
+<td>vous</td>
+</tr>
+<tr>
+<td>2. Vos dossiers et vos documents</td>
+<td>ce que vous préparez, ce que Claude construit autour</td>
+<td>vous</td>
+</tr>
+<tr>
+<td>3. Installation, pas à pas</td>
+<td>sept étapes, avec les messages à envoyer</td>
+<td>vous</td>
+</tr>
+<tr>
+<td>4. Au quotidien</td>
+<td>les formules courantes et des exemples</td>
+<td>vous</td>
+</tr>
+<tr>
+<td>5. Facultatif : le travail collaboratif</td>
+<td>écrire avec Claude, si vous le souhaitez</td>
+<td>vous</td>
+</tr>
+<tr>
+<td>6. Cahier des charges</td>
+<td>la construction détaillée et les programmes</td>
+<td><strong>Claude</strong> (vous pouvez le lire, vous n’avez rien à y
+faire)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Partout, deux mentions disent qui agit : <strong class="qui vous">VOUS</strong> et
+<strong class="qui claude">CLAUDE</strong>.</p>
+<p><strong>Babel</strong> est le nom du dossier, et de tout ce qu’il
+contient : vos documents, le wiki, l’index. Il se range dans votre
+dossier racine, à côté de vos projets, sans y toucher.</p>
+<p><strong>En une phrase :</strong> vous déposez vos documents tels
+qu’ils sont dans deux dossiers, vous parlez à Claude, et il fait le
+reste.</p>
+<p>Rien ici n’est figé. Les dossiers, les noms, les listes de valeurs
+sont un point de départ qui a fait ses preuves ailleurs, sur un corpus
+de plusieurs centaines de fiches. Babel doit prendre la forme de votre
+travail, pas l’inverse.</p>
+<h1 id="comprendre">1. Comprendre</h1>
+<h2 id="le-problème">Le problème</h2>
+<p>Au fil des années s’accumulent des livres, des articles, des notes,
+des images, des brouillons. On sait qu’on a lu quelque chose, mais plus
+où ; on refait un raisonnement déjà fait ; un lien entre deux lectures
+anciennes ne se fait jamais. Une conversation avec une intelligence
+artificielle n’y change rien à elle seule : elle oublie d’une séance à
+l’autre et parle de mémoire.</p>
+<p>Babel répond par deux objets complémentaires, qui restent sur votre
+ordinateur.</p>
+<h2 id="le-wiki-la-mémoire-de-ce-que-lon-a-compris">Le wiki : la mémoire
+de ce que l’on a compris</h2>
+<p>Des documents rangés ne savent rien les uns des autres. On y cherche,
+on retrouve des passages, mais il faut chaque fois relire, comparer,
+juger, et ce travail disparaît avec la conversation. <strong>Le wiki le
+conserve.</strong> C’est un ensemble de fiches courtes, reliées entre
+elles, que Claude écrit et tient à jour sous votre contrôle : un
+<strong>LLM-wiki</strong>.</p>
+<h3 id="les-sources-et-les-concepts">Les sources et les concepts</h3>
+<p>Tout repose sur deux sortes de fiches.</p>
+<ul>
+<li><strong>La fiche de source porte sur un seul document.</strong> Elle
+rend fidèlement ce qu’affirme ce livre, cet article, cette archive,
+cette image, en séparant ce que dit l’auteur de ce que vous en tirez.
+Une fois écrite, elle bouge peu.</li>
+<li><strong>La fiche de concept porte sur une idée, à travers tous les
+documents.</strong> Aucun texte ne la contient telle quelle : elle naît
+de la confrontation des sources. Elle définit, rapproche, oppose, et
+laisse ouvertes les questions qui le restent. Chaque lecture nouvelle
+peut la modifier.</li>
+</ul>
+<p>La première répond à « que dit ce texte ? », la seconde à « qu’en
+disent les textes, dans leurs accords et leurs désaccords, et qu’en
+pensons-nous ? ».</p>
+<p>Les liens vont dans les deux sens. Un document nourrit plusieurs
+concepts ; un concept réunit des documents qui s’ignorent : un traité,
+un poème, une photographie, une de vos notes. De ce croisement sort ce
+qu’aucun document ne disait seul : une parenté, un désaccord, un manque.
+La fiche de source garde la preuve, la fiche de concept porte la
+réflexion, et l’on peut toujours remonter de l’une à l’autre pour
+vérifier.</p>
+<p>D’autres fiches complètent ce dispositif : <strong>les personnes et
+les œuvres</strong>, mais aussi les collectifs, les lieux, les
+événements et les institutions ; et <strong>les thèses</strong>, des
+affirmations que l’on peut contester.</p>
+<h3 id="à-quoi-cela-sert">À quoi cela sert</h3>
+<p>Le wiki est une structure que l’on interroge au cours d’un travail de
+recherche ou de création. Sa fonction centrale est de conceptualiser :
+comprendre les documents et en tirer des idées nommées et définies. On
+l’interroge sur ces idées, les concepts, sur leurs sources et sur les
+relations entre eux.</p>
+<p>Autour de ce travail, quatre autres fonctions.</p>
+<ul>
+<li><strong>Conserver</strong> : ce qui a été compris reste disponible
+d’une séance à l’autre.</li>
+<li><strong>Relier</strong> : des documents étrangers les uns aux autres
+se rejoignent par les concepts.</li>
+<li><strong>Confronter</strong> : chaque nouvel apport est mesuré aux
+concepts déjà formés, qu’il confirme, nuance, contredit ou oblige à
+refondre.</li>
+<li><strong>Attribuer</strong> : chaque idée garde son origine, un
+auteur, vous ou le dialogue.</li>
+</ul>
+<p>Le wiki n’est donc pas un catalogue de résumés. Il s’étoffe à l’usage
+: quand une question fait apparaître un lien, ce lien est écrit dans les
+fiches. Les documents eux-mêmes ne sont jamais modifiés. Vous pouvez
+parcourir le wiki sans Claude, avec un éditeur gratuit comme Obsidian,
+qui affiche les liens et leur graphe.</p>
+<h2 id="le-rag-retrouver-par-le-sens">Le RAG : retrouver par le
+sens</h2>
+<p><strong>RAG</strong> signifie <em>Retrieval-Augmented
+Generation</em>, « génération augmentée par la recherche » : avant de
+répondre, Claude va chercher des passages dans vos documents et s’appuie
+sur eux.</p>
+<p>La recherche s’appuie sur un <strong>index sémantique</strong> :</p>
+<ol type="1">
+<li>chaque texte est découpé en extraits d’un paragraphe environ ;</li>
+<li>un petit modèle, qui tourne sur votre ordinateur, traduit chaque
+extrait en une liste de nombres représentant son sens ;</li>
+<li>votre question est traduite de la même façon, et l’on retient les
+extraits les plus proches.</li>
+</ol>
+<p>On retrouve ainsi un passage sur « la capture du regard » en
+demandant « comment la publicité détourne l’attention », sans aucun mot
+commun. Le modèle choisi comprend de nombreuses langues : une question
+en français peut ramener un texte anglais ou italien.</p>
+<p><strong>Un piège à connaître.</strong> Ces modèles ne lisent qu’une
+longueur limitée de chaque extrait et ignorent le reste <em>sans le
+signaler</em>. Des extraits trop longs donnent un index qui paraît
+complet et qui ne couvre qu’une petite partie des textes. Les programmes
+de Babel découpent en conséquence, et un programme d’épreuve permet de
+le vérifier. <strong class="qui claude">CLAUDE</strong> s’en charge.</p>
+<h2 id="comment-les-deux-travaillent-ensemble">Comment les deux
+travaillent ensemble</h2>
+<div class="tableau"><table>
+
+<thead>
+<tr>
+<th></th>
+<th>Le wiki</th>
+<th>L’index sémantique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contient</td>
+<td>des fiches rédigées, reliées, typées</td>
+<td>tous les textes, découpés</td>
+</tr>
+<tr>
+<td>Répond à</td>
+<td>« Qu’en savons-nous ? Qu’en pensons-nous ? »</td>
+<td>« Où est-il question de cela ? »</td>
+</tr>
+<tr>
+<td>Force</td>
+<td>structure, liens, jugement</td>
+<td>exhaustivité, rapprochements imprévus</td>
+</tr>
+<tr>
+<td>Faiblesse</td>
+<td>ne contient que ce qu’on y a mis</td>
+<td>ne juge rien, peut manquer un passage</td>
+</tr>
+</tbody>
+</table></div>
+<p>L’ordre de consultation va du plus élaboré au plus brut :</p>
+<ol type="1">
+<li>le <strong>catalogue</strong> et les <strong>liens</strong> des
+fiches ;</li>
+<li>la recherche sémantique <strong>dans les fiches</strong> ;</li>
+<li>la recherche sémantique <strong>dans les textes</strong>, pour citer
+exactement ;</li>
+<li>le <strong>web</strong>, quand Babel ne suffit pas.</li>
+</ol>
+<p>Et le mouvement revient : ce qu’on trouve en 3 ou en 4 enrichit les
+fiches.</p>
+<h2 id="au-départ-puis-au-fil-du-temps">Au départ, puis au fil du
+temps</h2>
+<p>Vous déposez d’emblée tout votre fonds. <strong class="qui claude">CLAUDE</strong>
+l’indexe, puis fait les fiches de tous les documents. Ensuite, chaque
+nouveau document est indexé et fiché à son arrivée. Un premier fonds
+important demande du temps et consomme une part notable de votre
+abonnement ; si une limite est atteinte, Claude reprend là où il s’était
+arrêté.</p>
+<h2 id="les-limites-sans-détour">Les limites, sans détour</h2>
+<ul>
+<li>Claude peut se tromper, y compris dans une fiche. Toute citation
+destinée à paraître se vérifie dans le document original.</li>
+<li>La recherche sémantique manque parfois ce qui est là. « Je n’ai rien
+trouvé » ne veut pas dire « cela n’existe pas ». Pour un nom ou une
+expression exacte, demandez aussi une recherche par mots.</li>
+<li>Ce que Claude dit de ses connaissances générales doit être distingué
+de ce qui vient de Babel. Exigez cette distinction.</li>
+</ul>
+<h1 id="vos-dossiers-et-vos-documents">2. Vos dossiers et vos
+documents</h1>
+<h2 id="larborescence-complète">L’arborescence complète</h2>
+<p><code>Babel</code> est un dossier placé dans votre dossier racine.
+Tout ce qui le concerne y est rangé. La colonne de droite dit qui
+crée.</p>
+<pre><code>votre dossier racine/
+├── CLAUDE.md                 le vôtre, qui reçoit quelques lignes
+├── vos projets/              inchangés
+└── Babel/                                                        VOUS
+    ├── sources/              les originaux, jamais modifiés      VOUS
+    │   ├── moi/                                                  VOUS
+    │   │   ├── publications/                                     suggestion
+    │   │   ├── traductions/                                      suggestion
+    │   │   ├── notes/        notes de recherche, carnets         suggestion
+    │   │   ├── cours/        pédagogie                           suggestion
+    │   │   └── projets/      dossiers artistiques                suggestion
+    │   └── autres/                                               VOUS
+    │       ├── textes/       livres, articles, entretiens        suggestion
+    │       ├── images/       archives iconographiques            suggestion
+    │       └── audiovisuel/  sons, films, transcriptions         suggestion
+    ├── textes/               versions texte des documents        CLAUDE
+    ├── wiki/                                                     CLAUDE
+    │   ├── index.md          le catalogue
+    │   ├── log.md            journal des ajouts
+    │   ├── sources/          une fiche par document
+    │   ├── concepts/         idées et thèses
+    │   └── entities/         personnes, œuvres, lieux
+    ├── outils/               les programmes                      CLAUDE
+    ├── index_semantique/     l&#39;index (on n&#39;y touche pas)         CLAUDE
+    ├── journal/              compte rendu des séances            CLAUDE
+    ├── CLAUDE.md             les règles de Babel                 CLAUDE
+    └── a_trouver.md          les documents qui manquent          CLAUDE</code></pre>
+<h2 id="vous-ce-que-vous-préparez">VOUS : ce que vous préparez</h2>
+<p>Ne faites rien pour l’instant : ces gestes sont repris dans l’ordre à
+la partie 3.</p>
+<ol type="1">
+<li>Dans votre dossier racine, créer <code>Babel</code>, puis dedans
+<code>sources</code>, puis <code>moi</code> et <code>autres</code>.</li>
+<li><strong>Copier</strong> (ne pas déplacer) vos documents dans
+<code>moi</code> et <code>autres</code> : tout votre fonds.</li>
+<li>Les sous-dossiers ci-dessus sont des suggestions. Si vos documents
+sont déjà rangés autrement, copiez vos dossiers tels quels.</li>
+<li><strong>Ne rien renommer, ne rien convertir.</strong> Tous les
+formats courants vont : PDF, Word, Pages, texte, EPUB, pages web,
+images.</li>
+</ol>
+<p><strong>La seule décision qui vous revient : « moi » ou « les autres
+».</strong> Elle gouverne tout le reste, et Claude ne peut pas toujours
+la deviner.</p>
+<ul>
+<li><strong><code>sources/moi</code></strong> : ce que vous avez écrit,
+traduit, conçu. C’est votre pensée et votre style. Claude s’en sert pour
+savoir ce que vous avez déjà dit, pour ne pas vous l’attribuer à tort,
+et pour apprendre votre manière d’écrire.</li>
+<li><strong><code>sources/autres</code></strong> : ce que d’autres ont
+produit. Claude le cite, le résume, le discute, sans le confondre avec
+vos positions.</li>
+<li>Une <strong>traduction</strong> de vous est à la fois votre texte et
+celui d’un autre. Rangez-la dans <code>moi/traductions</code> ;
+l’original va dans <code>autres</code>, et Claude relie les deux.</li>
+<li>Un doute ? Mettez dans <code>autres</code> et dites-le.</li>
+</ul>
+<h2 id="claude-ce-quil-fait-de-vos-documents">CLAUDE : ce qu’il fait de
+vos documents</h2>
+<ul>
+<li>il les convertit en texte, sans toucher aux originaux ;</li>
+<li>il construit et tient à jour l’index ;</li>
+<li>il écrit, <strong>nomme</strong>, classe et relie les fiches (les
+noms des fiches et des fichiers qu’il télécharge lui-même suivent la
+forme <code>année-auteur-titre court</code> ; vos fichiers gardent leurs
+noms) ;</li>
+<li>il tient le catalogue et le journal, et contrôle la cohérence ;</li>
+<li>il repère les documents que vous ajoutez ensuite, et les
+traite.</li>
+</ul>
+<h2 id="images-sons-films">Images, sons, films</h2>
+<p>L’index ne lit que du texte. <strong class="qui claude">CLAUDE</strong> donne donc à
+chaque image (ou série cohérente) un fichier compagnon de même nom suivi
+de <code>.md</code> :</p>
+<pre><code>sources/autres/images/atlas-planche12.jpg
+sources/autres/images/atlas-planche12.jpg.md</code></pre>
+<p>Ce fichier contient l’auteur, la date, la provenance, la situation
+des droits, puis <strong>une description</strong> (ce qu’on voit, les
+inscriptions, le contexte) et, à part, les rapprochements et
+interprétations. <strong class="qui vous">VOUS</strong> corrigez la description et
+apportez ce que l’image ne dit pas (provenance, date, droits). Pour un
+son ou un film : une transcription ou un relevé, avec des repères de
+temps.</p>
+<h2 id="droits-et-confidentialité">Droits et confidentialité</h2>
+<ul>
+<li><strong class="qui claude">CLAUDE</strong> note sur chaque fiche la situation des
+droits (« domaine public », « tous droits réservés », « communiqué à
+titre privé »…).</li>
+<li><strong>Tout ce que vous posez dans <code>sources/</code> est
+indexé.</strong> L’index est privé et reste sur votre ordinateur.</li>
+<li>Les documents restent sur votre ordinateur, et l’index est calculé
+sur place. En revanche, <strong>ce que Claude lit pour vous répondre est
+transmis à Anthropic</strong>. <strong class="qui vous">VOUS</strong> : pour des
+documents sensibles (inédits d’autrui, correspondance, données
+personnelles), décidez avant de les déposer, et vérifiez les réglages de
+confidentialité de votre compte.</li>
+</ul>
+<h2 id="les-règles-de-babel-claude.md">Les règles de Babel :
+<code>CLAUDE.md</code></h2>
+<p>C’est le fichier le plus important. <strong>Vous n’avez jamais à
+l’ouvrir ni à y écrire.</strong> Il y en a deux :</p>
+<ul>
+<li><strong><code>Babel/CLAUDE.md</code></strong> contient les règles de
+Babel. <strong class="qui claude">CLAUDE</strong> le rédige après vous avoir interrogé
+(étape 5 de la partie 3) ; son modèle est en 6.2.</li>
+<li><strong>Le <code>CLAUDE.md</code> de votre dossier racine</strong>
+reste le vôtre. Claude vous propose d’y ajouter quelques lignes, pour
+savoir où trouver les règles de Babel quand vous l’appelez.</li>
+</ul>
+<p>Les règles s’enrichissent avec l’usage : quand <strong class="qui vous">VOUS</strong>
+corrigez Claude ou exprimez une préférence, demandez-lui d’en faire une
+règle, et c’est lui qui l’inscrit.</p>
+<h1 id="installation-pas-à-pas">3. Installation, pas à pas</h1>
+<p>Suivez les sept étapes dans l’ordre. Ne passez à la suivante que
+lorsque la précédente est finie.</p>
+<p><strong>Il faut :</strong> l’application Claude, avec un abonnement
+qui comprend Claude Code, un Mac avec 5 Go libres et internet. (Sous
+Windows ou Linux la démarche est la même, Claude adaptera les commandes,
+mais elle n’a pas été essayée.)</p>
+<div class="tableau"><table>
+
+<thead>
+<tr>
+<th>Étape</th>
+<th>Où</th>
+<th>Ce que vous faites</th>
+<th>À la fin, vous avez</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Finder</td>
+<td>créer les dossiers</td>
+<td><code>Babel/sources/moi</code> et <code>autres</code>, vides</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Finder</td>
+<td>copier vos documents</td>
+<td>tout votre fonds dans <code>Babel/sources/</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Finder</td>
+<td>copier ce guide</td>
+<td>le guide dans <code>Babel</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Claude</td>
+<td>envoyer le message 1</td>
+<td>les outils installés</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Claude</td>
+<td>envoyer le message 2</td>
+<td>les règles de Babel</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Claude</td>
+<td>envoyer le message 3</td>
+<td>tout le fonds interrogeable</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Claude</td>
+<td>envoyer le message 4</td>
+<td>les fiches</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="étape-1-créer-les-dossiers-finder">Étape 1 — créer les dossiers
+(Finder)</h2>
+<p>Dans votre dossier racine (celui où Claude travaille déjà), créer un
+dossier nommé exactement <code>Babel</code>, dedans un dossier
+<code>sources</code>, et dedans deux dossiers : <code>moi</code> et
+<code>autres</code>.</p>
+<p>Si vous n’avez pas encore de dossier racine dans Claude, créez-en un,
+par exemple dans Documents, puis créez <code>Babel</code> dedans.</p>
+<p>Si vous le souhaitez, ajoutez des sous-dossiers pour classer. C’est
+facultatif : vous pouvez aussi n’en créer aucun, ou garder vos propres
+dossiers et les copier tels quels à l’étape 2.</p>
+<pre><code>Babel/sources
+├── moi
+│   ├── publications
+│   ├── traductions
+│   ├── notes
+│   ├── cours
+│   └── projets
+└── autres
+    ├── textes
+    ├── images
+    └── audiovisuel</code></pre>
+<h2 id="étape-2-copier-vos-documents-finder">Étape 2 — copier vos
+documents (Finder)</h2>
+<p>Copier (touche Option enfoncée en les glissant) tous vos documents
+dans <code>Babel/sources/moi</code> et
+<code>Babel/sources/autres</code>, comme expliqué dans la partie 2. Seul
+ce qui est copié là entre dans Babel.</p>
+<h2 id="étape-3-copier-ce-guide-finder">Étape 3 — copier ce guide
+(Finder)</h2>
+<p>Copier le fichier <code>guide_Babel.md</code> dans
+<code>Babel</code>, à côté du dossier <code>sources</code>, et
+<strong>l’y laisser</strong> : Claude y revient en cas de doute.</p>
+<pre><code>Babel
+├── guide_Babel.md
+└── sources
+    ├── moi        (vos documents)
+    └── autres     (les documents des autres)</code></pre>
+<h2 id="étape-4-installer-les-outils">Étape 4 — installer les
+outils</h2>
+<p>Dans l’onglet <strong>Code</strong>, envoyer le message 1. Claude
+installe les outils, crée les autres dossiers et les programmes, puis
+vérifie. Lisez chaque demande avant de l’accepter. Si le Mac demande
+votre mot de passe, vous seul le tapez.</p>
+<p><strong>Message 1</strong></p>
+<pre><code>Lis en entier le fichier Babel/guide_Babel.md, puis construis Babel comme
+le décrit sa partie 6. Fais tout toi-même. Avant chaque installation ou
+téléchargement, dis-moi en une phrase ce que c&#39;est et attends mon accord.
+Ne déplace, ne modifie et ne renomme rien en dehors de Babel. Propose-moi
+les lignes à ajouter à mon CLAUDE.md et attends mon accord. Termine en
+vérifiant que tout fonctionne.</code></pre>
+<h2 id="étape-5-faire-connaissance">Étape 5 — faire connaissance</h2>
+<p>Envoyer le message 2 et répondre aux questions. Claude écrit les
+règles de Babel.</p>
+<p><strong>Message 2</strong></p>
+<pre><code>babel: pose-moi, une par une, les questions dont tu as besoin pour écrire
+les règles de Babel : qui je suis, mes langues, mes projets, mes champs
+de recherche, ma manière de travailler. Puis écris Babel/CLAUDE.md et
+montre-le-moi.</code></pre>
+<h2 id="étape-6-rendre-le-fonds-interrogeable">Étape 6 — rendre le fonds
+interrogeable</h2>
+<p>Envoyer le message 3. La première fois peut durer longtemps : laissez
+l’ordinateur allumé.</p>
+<p><strong>Message 3</strong></p>
+<pre><code>babel: inventorie Babel/sources/. Dis-moi ce qu&#39;il y a, ce qui pose
+problème (scans, formats, doublons). Puis convertis tout en texte et
+construis l&#39;index. Ne fais pas encore de fiches.</code></pre>
+<h2 id="étape-7-faire-les-fiches">Étape 7 — faire les fiches</h2>
+<p>Envoyer le message 4. Relisez de près les cinq premières fiches, car
+leur qualité fixe celle des suivantes. Claude fait ensuite toutes les
+autres.</p>
+<p><strong>Message 4</strong></p>
+<pre><code>babel: fais d&#39;abord les fiches de cinq documents variés et montre-les-moi, pour
+que je corrige le style. Puis fais les fiches de tous les autres, sans
+me demander de les choisir. Tiens la liste de ce qui reste, pour pouvoir
+reprendre après une interruption.</code></pre>
+<p>L’installation est terminée.</p>
+<h1 id="au-quotidien">4. Au quotidien</h1>
+<p><strong>Un nouveau document</strong> se copie directement dans
+<code>Babel/sources/moi</code> ou <code>Babel/sources/autres</code>,
+puis vous dites <code>babel: mets à jour</code>. Claude repère ce qui
+est nouveau, en extrait le texte, écrit les fiches et met l’index à
+jour. Il ne surveille pas le dossier de lui-même : il regarde quand vous
+le lui demandez.</p>
+<p>Sauvegardez votre dossier racine (Time Machine suffit) : avec le
+temps, le wiki devient ce que vous avez de plus précieux. Évitez un
+dossier synchronisé en continu (iCloud, Dropbox), qui peut abîmer
+l’index. Facultatif : installer Obsidian et ouvrir <code>Babel</code>
+comme « coffre », pour feuilleter le wiki et voir ses liens.</p>
+<h2 id="les-quatre-formules">Les quatre formules</h2>
+<p>Toutes commencent par <code>babel:</code>. C’est ce mot qui dit à
+Claude d’utiliser Babel ; sans lui, il travaille comme d’habitude.</p>
+<div class="tableau"><table>
+
+<thead>
+<tr>
+<th>Vous dites</th>
+<th>Il se passe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>babel: bonjour</code></td>
+<td>Claude relit les règles de Babel et dit où en est le travail</td>
+</tr>
+<tr>
+<td><code>babel: mets à jour</code></td>
+<td>les nouveaux documents de <code>sources/</code> sont repérés,
+indexés, fichés</td>
+</tr>
+<tr>
+<td><code>babel: …</code></td>
+<td>réponse tirée de Babel, avec les fiches utilisées</td>
+</tr>
+<tr>
+<td><code>babel: ciao</code></td>
+<td>compte rendu, mise à jour, points en suspens</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="exemples-de-demandes">Exemples de demandes</h2>
+<p>Vous parlez normalement, après le mot <code>babel:</code>. Claude
+choisit les outils. Les exemples qui suivent combinent le sens (l’index)
+et la structure (les fiches et leurs liens).</p>
+<p><strong>Retrouver</strong></p>
+<ul>
+<li>« babel: où ai-je déjà écrit sur la lenteur du geste, même sans
+employer le mot ? »</li>
+<li>« babel: Quels textes, toutes langues confondues, parlent d’une
+attention sans objet ? »</li>
+<li>« babel: J’ai lu une page sur un jardinier qui n’intervient pas.
+Retrouve-la. »</li>
+</ul>
+<p><strong>Écrire un livre ou un article</strong></p>
+<ul>
+<li>« babel: Fais l’état de ce que Babel contient sur l’écologie de
+l’attention, en séparant mes thèses de celles des autres. »</li>
+<li>« babel: Voici mon paragraphe. Qui, dans mes sources, dirait le
+contraire ? »</li>
+<li>« babel: Qu’est-ce que j’ai publié là-dessus, et en quoi mon texte
+actuel s’en écarte-t-il ? »</li>
+<li>« babel: Vérifie chaque citation de ce chapitre contre les
+originaux. »</li>
+</ul>
+<p><strong>Traduire</strong></p>
+<ul>
+<li>« babel: Comment ai-je traduit ce terme dans mes traductions
+précédentes ? Donne les passages en regard. »</li>
+<li>« babel: Ouvre une fiche concept pour ce mot intraduisible, avec les
+choix des autres traducteurs présents dans Babel et les miens. »</li>
+<li>« babel: Y a-t-il chez cet auteur d’autres emplois de cette image ?
+»</li>
+</ul>
+<p><strong>Créer et explorer des concepts</strong></p>
+<ul>
+<li>« babel: Quelles idées de Babel sont proches sans être reliées ?
+Propose trois rapprochements, et dis ce qui les sépare. »</li>
+<li>« babel: Ce que j’appelle ici “disponibilité” : est-ce un concept
+déjà nommé ailleurs ? »</li>
+<li>« babel: Mets cette intuition à l’épreuve : arguments pour,
+objections, ce qu’il faudrait lire. »</li>
+</ul>
+<p><strong>Imaginer des actions artistiques</strong></p>
+<ul>
+<li>« babel: Dans les archives d’images, trouve des gestes de
+cueillette. Rapproche-les des textes sur l’attention. »</li>
+<li>« babel: Quels artistes de mes fiches ont travaillé avec le public
+comme matériau ? Qu’est-ce qu’aucun n’a tenté ? »</li>
+<li>« babel: Construis un atlas : douze documents, images et textes, et
+l’ordre qui fait apparaître un problème. »</li>
+</ul>
+<p><strong>Enseigner</strong></p>
+<ul>
+<li>« babel: Prépare une séance de deux heures sur ce concept : un
+document à regarder, un texte court à lire, un exercice. »</li>
+<li>« babel: Quelles fiches forment un parcours pour quelqu’un qui
+découvre ce champ ? Propose un ordre de lecture. »</li>
+</ul>
+<p><strong>Chercher de nouvelles références</strong></p>
+<ul>
+<li>« babel: Trouve ce qui existe en accès libre sur ce sujet depuis
+cinq ans, et dis-moi ce qui ajoute à ce que j’ai. »</li>
+<li>« babel: Ce livre cite un article que je n’ai pas. Cherche-le.
+»</li>
+</ul>
+<p><strong>Entretenir</strong></p>
+<ul>
+<li>« babel: Qu’est-ce qui manque à Babel sur ce sujet ? Ajoute à
+<code>a_trouver.md</code>. »</li>
+<li>« babel: Cherche les contradictions entre les fiches sur ce thème.
+»</li>
+<li>« babel: Quelles fiches reposent seulement sur un résumé ou un
+commentaire ? »</li>
+<li>« babel: Depuis un mois, qu’avons-nous ajouté, et qu’est-ce que cela
+change à mes thèses ? »</li>
+</ul>
+<p>Ces exemples ne bornent rien. Babel sert aussi à préparer une
+exposition, un dossier de candidature, une conférence, une
+correspondance.</p>
+<h1 id="facultatif-le-dossier-de-travail-collaboratif">5. Facultatif :
+le dossier de travail collaboratif</h1>
+<p><em>Vous pouvez ignorer cette partie. Babel tel que décrit jusqu’ici
+est complet sans elle : on y dépose des documents, on les interroge, on
+construit le wiki.</em></p>
+<p>Vous pouvez aussi <strong>écrire avec Claude</strong>. Un dossier
+<code>Babel/travaux/</code> sert alors d’espace partagé :
+<strong class="qui vous">VOUS</strong> et <strong class="qui claude">CLAUDE</strong> y écrivez.
+<code>sources/</code> contient ce qui est fait et que personne ne
+modifie ; <code>travaux/</code> contient ce qui est en train de se
+faire.</p>
+<pre><code>Babel/travaux/
+└── &lt;projet&gt;/              un dossier par projet
+    ├── regles_de_style.md
+    └── archive/           les versions précédentes</code></pre>
+<p>Vous choisissez la part laissée à Claude, projet par projet : relire
+et vérifier seulement, proposer un plan ou une variante, ou écrire
+vraiment à deux.</p>
+<p><strong>Un exemple, parmi d’autres : un livre à deux
+voix.</strong></p>
+<ol type="1">
+<li>Vous discutez du chapitre : ce qu’il doit dire, avec quels matériaux
+de Babel.</li>
+<li>L’un de vous écrit un premier jet, vous ou Claude.</li>
+<li>Vous annotez dans Word, avec le suivi des modifications et des
+commentaires.</li>
+<li>Claude accepte vos corrections, répond à vos commentaires, et
+propose ses changements de la même façon.</li>
+<li>Et ainsi de suite, jusqu’à ce que le chapitre tienne. Chaque version
+est conservée.</li>
+</ol>
+<p>De vos corrections, Claude tire des <strong>règles de style</strong>
+qu’il relit avant d’écrire. Les idées nées en route deviennent des
+fiches du wiki, marquées <code>collaborative</code>. Le même dossier
+convient à une traduction, un cours ou le dossier d’une exposition.</p>
+<p><strong>Pour l’activer, envoyez à Claude :</strong></p>
+<pre><code>babel: je veux travailler avec toi sur un projet : [titre, en deux
+phrases]. Crée le dossier Babel/travaux/ pour ce projet et ajoute à
+Babel/CLAUDE.md les règles du travail collaboratif décrites dans la
+partie 5 du guide. Puis demande-moi comment nous nous répartissons
+l&#39;écriture.</code></pre>
+<p><strong>Les règles que Claude ajoute alors à
+<code>Babel/CLAUDE.md</code> :</strong></p>
+<ul>
+<li>N’écrire dans un texte que sur ordre explicite. Une question ou un
+commentaire n’est pas un accord.</li>
+<li>Avant de régénérer un document déjà remis, reprendre les changements
+de l’auteur ; si le fichier est ouvert, demander de l’enregistrer et de
+le fermer.</li>
+<li>Réviser en mode suivi ; archiver chaque version ;
+<code>archive/</code> n’est pas indexé.</li>
+<li>Après chaque retour, noter les règles de style qui s’en
+dégagent.</li>
+</ul>
+<h1 id="cahier-des-charges-pour-claude">6. Cahier des charges — pour
+Claude</h1>
+<p><em>Tout ce qui suit s’adresse à Claude. Vous n’avez rien à y
+faire.</em></p>
+<h2 id="installation">6.1 Installation</h2>
+<p><strong>Toutes les commandes se lancent depuis le dossier
+racine</strong>, et désignent Babel par <code>Babel/…</code>. Rien, en
+dehors de <code>Babel</code>, ne doit être créé, modifié ou déplacé, à
+la seule exception des lignes ajoutées au <code>CLAUDE.md</code> de la
+racine après accord.</p>
+<ol type="1">
+<li>Outils de base. Vérifier Homebrew (sinon guider son installation
+depuis brew.sh ; il demande le mot de passe, que seule la personne
+tape), puis :</li>
+</ol>
+<pre class="bash"><code>brew install python@3.12 poppler pandoc</code></pre>
+<ol start="2" type="1">
+<li>Environnement Python de Babel :</li>
+</ol>
+<pre class="bash"><code>python3.12 -m venv Babel/.venv</code></pre>
+<pre class="bash"><code>Babel/.venv/bin/pip install chromadb==1.5.9 sentence-transformers==5.6.0 pyyaml</code></pre>
+<p>Ces numéros de version sont ceux qui ont été essayés. N’en changer
+qu’en relançant <code>eprouver.py</code>.</p>
+<ol start="3" type="1">
+<li>Arborescence (ce que la personne a mis dans
+<code>Babel/sources/</code> ne bouge pas) :</li>
+</ol>
+<pre class="bash"><code>mkdir -p Babel/sources/{moi,autres} Babel/{textes,outils,journal} Babel/wiki/{sources,concepts,entities}</code></pre>
+<ol start="4" type="1">
+<li>Écrire dans <code>Babel/outils/</code> les six programmes de la
+section 6.8, à l’identique.</li>
+<li>Créer <code>Babel/CLAUDE.md</code> (modèle 6.2),
+<code>Babel/wiki/log.md</code> (un titre),
+<code>Babel/a_trouver.md</code> (un titre).</li>
+<li>Proposer d’ajouter au <code>CLAUDE.md</code> de la racine (le créer
+s’il n’existe pas) les lignes ci-dessous, et attendre l’accord :</li>
+</ol>
+<pre class="markdown"><code>## Babel (wiki de connaissance)
+Pour tout message commençant par « babel: », lire Babel/CLAUDE.md et le suivre.</code></pre>
+<ol start="7" type="1">
+<li>Vérifier : créer une courte note d’essai dans
+<code>Babel/sources/moi</code>, lancer les programmes
+<code>extraire.py</code>, <code>indexer.py</code>,
+<code>chercher.py</code>, <code>controler.py</code>, puis supprimer la
+note d’essai et réindexer. La première indexation télécharge le modèle
+(environ 500 Mo) : demander l’accord.</li>
+</ol>
+<h2 id="modèle-de-babelclaude.md">6.2 Modèle de
+<code>Babel/CLAUDE.md</code></h2>
+<p>À compléter avec les réponses de la personne, puis à enrichir à
+chaque correction.</p>
+<pre class="markdown"><code># Babel : règles
+
+## Qui je suis
+[Recherche, écriture, traduction, art, pédagogie, autre. Langues de travail,
+champs de recherche, projets en cours.]
+
+## Mes exigences
+- Réponds en français, sauf demande contraire.
+- Distingue toujours ce qui vient de Babel de ce qui vient de tes connaissances
+  générales.
+- N&#39;invente jamais une référence, une citation, une page. Si tu ne sais pas, dis-le.
+- Toute citation est vérifiée dans le texte original avant d&#39;être donnée.
+- Ne modifie jamais un texte que j&#39;écris sans que je l&#39;aie demandé. Une question
+  n&#39;est pas un accord. Propose, puis attends.
+- Ne modifie, ne renomme, ne déplace et ne supprime aucun fichier de
+  Babel/sources/, ni rien que tu n&#39;aies créé. Ajouter est permis.
+- En dehors de Babel, ne touche à rien.
+- Ne télécharge rien et n&#39;envoie rien à l&#39;extérieur sans mon accord.
+- Fais tout toi-même : ne me demande pas de nommer, classer ou convertir.
+
+## Commandes (lancées depuis le dossier racine)
+Babel/.venv/bin/python Babel/outils/extraire.py
+Babel/.venv/bin/python Babel/outils/indexer.py
+Babel/.venv/bin/python Babel/outils/controler.py
+Babel/.venv/bin/python Babel/outils/chercher.py &quot;question&quot; [--dans textes]
+
+## Fiches : une par document, sans exception
+Nom du fichier : année-auteur-titre-court.md, identique au champ id.
+
+En-tête à remplir :
+---
+id: 1998-nom-titre-court
+kind: reference
+origin: imported
+type: article
+title: &quot;Titre lisible&quot;
+authors: [&quot;Nom, Prénom&quot;]
+year: 1998
+lang: en
+themes: [attention]            # réutiliser les mots-clés existants
+projects:                      # facultatif : à quoi la fiche sert
+  nom-du-projet: &quot;pourquoi&quot;
+rights: &quot;tous droits réservés&quot;
+files: [&quot;sources/autres/nom original.pdf&quot;]            # l&#39;original, à partir de Babel/
+texts: [&quot;textes/autres/nom original.pdf.txt&quot;]         # le texte indexé ; pour un .md ou .txt,
+                                                      # l&#39;original lui-même
+date_added: &quot;2026-01-15&quot;
+---
+
+kind (nature) et dossier dans Babel/wiki/ :
+- reference : document d&#39;autrui (sources/)
+- source : matériau à moi ou de première main (sources/)
+- concept : idée attachée à un nom ; thesis : affirmation contestable (concepts/)
+- entity : personne, collectif, œuvre, lieu, événement (entities/)
+
+origin (provenance) :
+- reference : imported (document en main), analysis (web seul), secondary (d&#39;après qui le cite)
+- source : self, shared, external
+- concept, thesis : self, external, collaborative (née du dialogue)
+- entity : pas d&#39;origin
+
+type (forme), listes fermées :
+- reference : article, book, chapter, dissertation, catalogue, interview, web_page,
+  artwork, image_set, film, audio, other
+- source : publication, translation, research_notes, teaching, artwork, artistic_project,
+  archive, image_set, transcript, correspondence, other
+- entity : person, collective, work, place, event, institution
+- concept, thesis : pas de type
+
+Corps :
+- document : ## Source (liens), ## Argument, ## Passages (citations exactes, pages),
+  ## Portée, ## Liens
+- concept, thèse : ## Définition, ## Développement, ## Sources, ## Relations, et
+  ## Rapport à mon travail si origin: external
+- entité : repères datés, œuvres, documents et images liés
+Les liens sont relatifs, et la phrase qui les porte dit la relation. Une de mes
+traductions (source, type translation) est reliée à la fiche de l&#39;original.
+
+## Images, sons, films
+Chaque image ou série reçoit un fichier compagnon nom.ext.md (auteur, date,
+provenance, droits, description ; interprétations à part). Son et film :
+transcription avec repères de temps. La fiche cite le compagnon dans texts.
+
+## Droits
+Tout ce qui est dans Babel/sources/ est indexé. Noter la situation des droits dans
+le champ rights, utile avant de citer ou de reproduire.
+
+## Nouvelles références
+Vérifier qu&#39;elle n&#39;est pas déjà là. Chercher une version librement accessible.
+Ne contourner aucun péage, protection ou test anti-robot. Demander avant de
+télécharger ou de donner mon adresse. Contrôler que le fichier est le bon texte,
+complet. Ce qui n&#39;a pas été lu n&#39;est pas présenté comme lu (analysis, secondary).
+Introuvable : le noter dans Babel/a_trouver.md et me le rappeler.
+
+## À savoir
+- Babel/wiki/index.md est fabriqué par controler.py : ne pas l&#39;écrire à la main.
+- Pour un nom ou une expression exacte, chercher aussi les mots dans les fichiers
+  de Babel/textes/ et Babel/sources/ : la recherche par le sens peut les manquer.
+- Formats non lus par extraire.py (.pages, .doc...) et scans : proposer une
+  solution et attendre mon accord.
+- Ne pas changer les réglages de l&#39;index sans relancer eprouver.py.
+- Le détail est dans Babel/guide_Babel.md, partie 6 : le relire en cas de doute.
+
+## Ingérer un document (toutes les étapes, dans la même séance)
+1. extraire.py
+2. Lire le document. Écrire la fiche dans Babel/wiki/sources/ avec ses liens ;
+3. Créer ou compléter les fiches concept, thèse, entité que cela appelle.
+4. Ajouter une entrée à Babel/wiki/log.md.
+5. indexer.py
+6. controler.py, et corriger ce qu&#39;il signale.
+
+## « babel: mets à jour »
+Lancer extraire.py puis controler.py : celui-ci liste les documents sans fiche
+(Babel/journal/a_ficher.txt). Les ingérer, puis indexer.
+
+## « babel: … »
+Répondre depuis Babel : catalogue et liens, puis recherche dans les fiches, puis
+dans les textes ; le web seulement si Babel ne suffit pas. Citer les fiches.
+
+## Séances
+« babel: bonjour » : relire ce fichier, le dernier compte rendu de Babel/journal/,
+a_trouver.md, et signaler les documents sans fiche.
+« babel: ciao » : écrire un compte rendu dans Babel/journal/, indexer, contrôler,
+dire ce qui reste en suspens.
+
+## Projets en cours
+[Un paragraphe par projet : intention, état.]</code></pre>
+<h2 id="traiter-le-fonds">6.3 Traiter le fonds</h2>
+<ul>
+<li><strong>Inventaire d’abord :</strong> formats, volumes, doublons,
+scans sans texte, fichiers protégés.</li>
+<li><strong>Formats non couverts</strong> par <code>extraire.py</code>
+(<code>.pages</code>, <code>.doc</code>, <code>.pptx</code>…) :
+compléter le programme (<code>textutil</code> sur Mac, ou autre outil,
+avec accord).</li>
+<li><strong>Scans :</strong> proposer une reconnaissance de texte
+(<code>ocrmypdf</code> et ses langues), avec accord.</li>
+<li><strong>Images :</strong> un fichier compagnon
+<code>nom.ext.md</code> par image ou série (auteur, date, provenance,
+droits, description ; interprétations à part). Par lots, après avoir dit
+le coût. Audio et film : transcription ou relevé avec repères de
+temps.</li>
+<li><strong>Droits :</strong> tout est indexé. Noter la situation des
+droits dans le champ <code>rights</code> de la fiche.</li>
+<li><strong>Fiches :</strong> tous les documents du fonds initial, en
+commençant par <code>moi</code> et les textes pivots ; pour un grand
+fonds, par lots et avec des agents en arrière-plan, la liste de ce qui
+reste étant donnée par <code>controler.py</code>. Tout document a sa
+fiche, même brève ; une absence ressemble à un oubli.</li>
+</ul>
+<h2 id="le-wiki-nature-origine-forme">6.4 Le wiki : nature, origine,
+forme</h2>
+<h3 id="kind-la-nature-dune-fiche"><code>kind</code> : la nature d’une
+fiche</h3>
+<div class="tableau"><table>
+
+<thead>
+<tr>
+<th><code>kind</code></th>
+<th>Une fiche pour…</th>
+<th>Dossier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reference</code></td>
+<td>un document d’autrui, publié ou citable</td>
+<td><code>sources/</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>un matériau de la personne, ou de première main (archive, entretien,
+carnet)</td>
+<td><code>sources/</code></td>
+</tr>
+<tr>
+<td><code>concept</code></td>
+<td>une idée développée, attachée à un nom réutilisable</td>
+<td><code>concepts/</code></td>
+</tr>
+<tr>
+<td><code>thesis</code></td>
+<td>une affirmation que l’on pourrait contester</td>
+<td><code>concepts/</code></td>
+</tr>
+<tr>
+<td><code>entity</code></td>
+<td>une personne, un collectif, une œuvre, un lieu, un événement</td>
+<td><code>entities/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Entre concept et thèse : « l’écologie de l’attention » est un concept
+; « l’attention se protège par des milieux plus que par la volonté » est
+une thèse.</p>
+<h3 id="origin-doù-cela-vient"><code>origin</code> : d’où cela
+vient</h3>
+<p>La question posée dépend de la nature de la fiche.</p>
+<div class="tableau"><table>
+
+<thead>
+<tr>
+<th>Fiche</th>
+<th>Question</th>
+<th>Valeurs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reference</code></td>
+<td>Comment la fiche a-t-elle été faite ?</td>
+<td><code>imported</code> (document en main), <code>analysis</code>
+(d’après le web seul), <code>secondary</code> (d’après un autre auteur
+qui le cite)</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>Qui a fait le matériau ?</td>
+<td><code>self</code>, <code>shared</code> (à plusieurs, dont la
+personne), <code>external</code></td>
+</tr>
+<tr>
+<td><code>concept</code>, <code>thesis</code></td>
+<td>Qui a eu l’idée ?</td>
+<td><code>self</code>, <code>external</code>, <code>collaborative</code>
+(née du dialogue)</td>
+</tr>
+<tr>
+<td><code>entity</code></td>
+<td>(pas d’<code>origin</code>)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Cette distinction est ce qui évite, deux ans plus tard, de
+s’attribuer l’idée d’un autre, ou l’inverse.</p>
+<h3 id="type-la-forme"><code>type</code> : la forme</h3>
+<p>Les listes sont <strong>fermées</strong>. Sans cela, on voit vite
+coexister <code>article</code>, <code>journal_article</code>,
+<code>paper</code> pour la même chose. Pour ajouter une valeur, on
+l’ajoute d’abord dans <code>outils/controler.py</code>.</p>
+<ul>
+<li><code>reference</code> : <code>article</code>, <code>book</code>,
+<code>chapter</code>, <code>dissertation</code>, <code>catalogue</code>,
+<code>interview</code>, <code>web_page</code>, <code>artwork</code>,
+<code>image_set</code>, <code>film</code>, <code>audio</code>,
+<code>other</code></li>
+<li><code>source</code> : <code>publication</code>,
+<code>translation</code>, <code>research_notes</code>,
+<code>teaching</code>, <code>artwork</code>,
+<code>artistic_project</code>, <code>archive</code>,
+<code>image_set</code>, <code>transcript</code>,
+<code>correspondence</code>, <code>other</code></li>
+<li><code>entity</code> : <code>person</code>, <code>collective</code>,
+<code>work</code>, <code>place</code>, <code>event</code>,
+<code>institution</code></li>
+</ul>
+<h2 id="les-fiches">6.5 Les fiches</h2>
+<h3 id="len-tête">L’en-tête</h3>
+<pre class="yaml"><code>---
+id: 1998-nom-titre-court          # identique au nom du fichier, sans .md
+kind: reference
+origin: imported
+type: article
+title: &quot;Titre lisible&quot;
+authors: [&quot;Nom, Prénom&quot;]
+year: 1998
+lang: en
+themes: [attention, écologie]     # mots-clés libres ; les réutiliser
+projects:                          # utile à quoi ? (facultatif)
+  essai-attention: &quot;fournit la distinction centrale du chapitre 2&quot;
+rights: &quot;tous droits réservés&quot;
+files: [&quot;sources/autres/nom original du fichier.pdf&quot;]
+texts: [&quot;textes/autres/nom original du fichier.pdf.txt&quot;]
+date_added: &quot;2026-01-15&quot;
+---</code></pre>
+<p>Les noms des champs et les valeurs de <code>kind</code>,
+<code>origin</code>, <code>type</code> restent en anglais, parce que les
+programmes les lisent. Tout le reste s’écrit dans la langue de la
+personne.</p>
+<h3 id="le-corps">Le corps</h3>
+<p><strong>Document</strong> (<code>reference</code>,
+<code>source</code>) :</p>
+<pre class="markdown"><code># Titre
+## Source            lien vers l&#39;original et vers le texte
+## Argument          ce que dit le document, fidèlement
+## Passages          quelques citations exactes, avec la page
+## Portée            ce que la personne en fait, ce qu&#39;elle en discute
+## Liens             vers concepts, entités, autres documents</code></pre>
+<p><strong>Idée</strong> (<code>concept</code>, <code>thesis</code>)
+:</p>
+<pre class="markdown"><code># Titre
+## Définition        ou l&#39;énoncé de la thèse, citable tel quel
+## Développement     la structure de l&#39;idée
+## Sources           les documents qui la portent
+## Relations         prolonge… / s&#39;oppose à… / annonce…
+## Rapport à mon travail     (indispensable si origin: external)</code></pre>
+<p><strong>Entité</strong> : qui ou quoi, repères datés, œuvres,
+documents de Babel qui en parlent, images liées.</p>
+<p>Une <strong>traduction</strong> de la personne est une
+<code>source</code> de type <code>translation</code>, reliée à la
+<code>reference</code> de l’original. Les liens sont relatifs et typés
+par la phrase qui les porte :
+<code>S'oppose à [la thèse de la rareté](../concepts/rarete-attention.md).</code></p>
+<h2 id="chercher-et-faire-entrer-une-nouvelle-référence">6.6 Chercher et
+faire entrer une nouvelle référence</h2>
+<ol type="1">
+<li><strong>Vérifier d’abord</strong> que Babel ne l’a pas déjà.</li>
+<li><strong>Chercher des versions librement accessibles</strong> : site
+de l’auteur, archives ouvertes (HAL, arXiv), bibliothèques numériques
+(Gallica, Internet Archive, Wikisource), revues en accès ouvert, service
+Unpaywall pour les articles (il demande une adresse électronique : la
+demander à la personne avant).</li>
+<li><strong>Respecter les barrières</strong> : ne pas contourner un
+péage, une protection ou un test anti-robot. Passer par une
+bibliothèque, un achat, l’auteur.</li>
+<li><strong>Contrôler ce qu’on a obtenu</strong> : le bon texte,
+complet, la bonne édition. Un fichier mal étiqueté fausse tout ce qui
+suit.</li>
+<li><strong>Ingérer</strong> (toutes les étapes).</li>
+<li><strong>Si rien n’est accessible</strong>, noter l’entrée dans
+<code>Babel/a_trouver.md</code> : la référence complète, ce qu’on en
+attend, où l’on a cherché. Rappeler la liste de temps en temps.</li>
+</ol>
+<p>Une fiche faite d’après un résumé ou un commentaire le dit
+(<code>analysis</code> ou <code>secondary</code>). On ne fait pas passer
+pour lu ce qui ne l’a pas été.</p>
+<p><strong>Entretien.</strong> <code>controler.py</code> vérifie les
+en-têtes, les valeurs, les liens cassés, les fichiers introuvables, les
+fiches isolées, liste les documents sans fiche, et refait le catalogue.
+Il n’écrase jamais un <code>index.md</code> qu’il n’a pas fabriqué. Il
+ne juge pas le fond : de temps en temps, proposer une relecture des
+contradictions et des fiches qui reposent sur un résumé seulement.</p>
+<h2 id="lindex-sémantique">6.7 L’index sémantique</h2>
+<p>Deux collections : <strong><code>wiki</code></strong> (les fiches,
+section par section) et <strong><code>textes</code></strong> (les
+documents extraits et les notes). <code>indexer.py</code> compare ce qui
+est sur le disque à ce qui est indexé, ne recalcule que le changé et
+retire le disparu ; le lancer après chaque ajout.
+<code>indexer.py --tout-refaire</code> reconstruit tout, après un
+changement de réglage.</p>
+<div class="tableau"><table>
+
+<thead>
+<tr>
+<th>Réglage</th>
+<th>Valeur</th>
+<th>Raison</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modèle</td>
+<td><code>paraphrase-multilingual-MiniLM-L12-v2</code></td>
+<td>multilingue, léger, sans frais</td>
+</tr>
+<tr>
+<td>Longueur lue</td>
+<td>256 « tokens » (fragments de mots)</td>
+<td>au-delà, le texte est ignoré <strong>sans aucun
+message</strong></td>
+</tr>
+<tr>
+<td>Extrait</td>
+<td>220 tokens, avec 40 de recouvrement</td>
+<td>environ un paragraphe</td>
+</tr>
+<tr>
+<td>En tête d’extrait</td>
+<td>le titre du document</td>
+<td>un passage pris au milieu d’un livre reste situé</td>
+</tr>
+<tr>
+<td>Recherche (<code>ef_search</code>)</td>
+<td>1000</td>
+<td>la valeur par défaut manque des résultats sur un grand fonds</td>
+</tr>
+<tr>
+<td>Lecture de la base</td>
+<td>par tranches de 5 000</td>
+<td>au-delà d’environ 100 000 extraits, la lecture d’un coup échoue</td>
+</tr>
+</tbody>
+</table></div>
+<p>Après tout changement : <code>eprouver.py</code>, qui vérifie que des
+passages pris au milieu des documents sont retrouvés.</p>
+<p>La recherche par le sens ne remplace pas la recherche de mots : pour
+un nom ou une expression exacte, chercher aussi dans les fichiers
+texte.</p>
+<h2 id="les-programmes">6.8 Les programmes</h2>
+<p>Essayés sur un petit atelier d’essai (Python 3.12, chromadb 1.5,
+sentence-transformers 5.6).</p>
+<h3 id="outilscommun.py-réglages-partagés"><code>outils/commun.py</code>
+: réglages partagés</h3>
+<pre class="python"><code>&quot;&quot;&quot;Réglages et fonctions partagés par les outils de Babel.&quot;&quot;&quot;
+import re
+from pathlib import Path
+import yaml
+
+BABEL = Path(__file__).resolve().parent.parent
+WIKI = BABEL / &quot;wiki&quot;
+INDEX = BABEL / &quot;index_semantique&quot;
+MODELE = &quot;paraphrase-multilingual-MiniLM-L12-v2&quot;   # multilingue, léger, tourne sur un ordinateur portable
+DOSSIERS_WIKI = {&quot;reference&quot;: &quot;sources&quot;, &quot;source&quot;: &quot;sources&quot;, &quot;concept&quot;: &quot;concepts&quot;,
+                 &quot;thesis&quot;: &quot;concepts&quot;, &quot;entity&quot;: &quot;entities&quot;}
+
+
+def lire_fiche(chemin):
+    texte = chemin.read_text(encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;)
+    if texte.startswith(&quot;---&quot;):
+        fin = texte.find(&quot;\n---&quot;, 3)
+        if fin != -1:
+            try:
+                return yaml.safe_load(texte[3:fin]) or {}, texte[fin + 4:]
+            except yaml.YAMLError as e:
+                return {&quot;_erreur&quot;: str(e).split(&quot;\n&quot;)[0]}, texte
+    return {&quot;_erreur&quot;: &quot;en-tête absent&quot;}, texte
+
+
+def fiches():
+    for dossier in (&quot;sources&quot;, &quot;concepts&quot;, &quot;entities&quot;):
+        for p in sorted((WIKI / dossier).glob(&quot;*.md&quot;)):
+            meta, corps = lire_fiche(p)
+            yield p, meta, corps
+
+
+def nom_de_champ(nom):
+    return &quot;projet_&quot; + re.sub(r&quot;\W+&quot;, &quot;_&quot;, str(nom).lower()).strip(&quot;_&quot;)
+
+
+def tout_lire(collection, champs):
+    &quot;&quot;&quot;collection.get() par tranches : d&#39;un seul coup, la base échoue sur une grande collection.&quot;&quot;&quot;
+    tout, debut = {&quot;ids&quot;: [], **{k: [] for k in champs}}, 0
+    while True:
+        page = collection.get(limit=5000, offset=debut, include=champs)
+        if not page[&quot;ids&quot;]:
+            return tout
+        tout[&quot;ids&quot;] += page[&quot;ids&quot;]
+        for k in champs:
+            tout[k] += list(page[k])
+        debut += len(page[&quot;ids&quot;])</code></pre>
+<h3
+id="outilsextraire.py-fabrique-les-versions-texte"><code>outils/extraire.py</code>
+: fabrique les versions texte</h3>
+<pre class="python"><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Fabrique dans textes/ la version texte de chaque document de sources/ (PDF, Word, EPUB, ODT, HTML),
+et liste les images qui n&#39;ont pas encore de description. Ne touche jamais aux originaux.&quot;&quot;&quot;
+import subprocess
+from commun import BABEL
+
+SOURCES, TEXTES = BABEL / &quot;sources&quot;, BABEL / &quot;textes&quot;
+PANDOC = {&quot;.docx&quot;, &quot;.odt&quot;, &quot;.epub&quot;, &quot;.html&quot;, &quot;.htm&quot;, &quot;.rtf&quot;}
+IMAGES = {&quot;.jpg&quot;, &quot;.jpeg&quot;, &quot;.png&quot;, &quot;.tif&quot;, &quot;.tiff&quot;, &quot;.heic&quot;, &quot;.webp&quot;}
+faits, vides, sans_description = 0, [], []
+for f in sorted(SOURCES.rglob(&quot;*&quot;)):
+    ext = f.suffix.lower()
+    cible = (TEXTES / f.relative_to(SOURCES)).with_name(f.name + &quot;.txt&quot;)
+    if ext in IMAGES:
+        if not f.with_name(f.name + &quot;.md&quot;).exists():
+            sans_description.append(f.relative_to(BABEL))
+        continue
+    if ext != &quot;.pdf&quot; and ext not in PANDOC:
+        continue
+    if cible.exists() and cible.stat().st_mtime &gt;= f.stat().st_mtime:
+        continue
+    cible.parent.mkdir(parents=True, exist_ok=True)
+    commande = ([&quot;pdftotext&quot;, &quot;-layout&quot;, str(f), str(cible)] if ext == &quot;.pdf&quot;
+                else [&quot;pandoc&quot;, str(f), &quot;-t&quot;, &quot;plain&quot;, &quot;--wrap=none&quot;, &quot;-o&quot;, str(cible)])
+    if subprocess.run(commande).returncode == 0:
+        faits += 1
+        if len(cible.read_text(errors=&quot;replace&quot;).split()) &lt; 50:
+            vides.append(f.relative_to(BABEL))      # sans doute un PDF scanné : reconnaissance de texte nécessaire
+print(f&quot;{faits} texte(s) extrait(s)&quot;)
+for titre, liste in ((&quot;Presque sans texte (scan ?)&quot;, vides), (&quot;Images sans description&quot;, sans_description)):
+    if liste:
+        print(f&quot;{titre} :&quot;); [print(&quot;  &quot;, x) for x in liste]</code></pre>
+<h3
+id="outilsindexer.py-construit-lindex"><code>outils/indexer.py</code> :
+construit l’index</h3>
+<pre class="python"><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Construit ou met à jour l&#39;index sémantique : collection `wiki` (les fiches) et `textes` (les documents).
+Usage : python3 outils/indexer.py [--tout-refaire]
+Les extraits sont découpés en TOKENS, jamais en mots : au-delà de sa limite, le modèle ignore le texte
+sans rien signaler. Seul ce qui a changé est recalculé ; ce qui a disparu est retiré.&quot;&quot;&quot;
+import sys
+import chromadb
+from sentence_transformers import SentenceTransformer
+from commun import BABEL, INDEX, MODELE, fiches, nom_de_champ, tout_lire
+
+LU = 256            # tokens lus par le modèle pour chaque extrait
+TAILLE = 220        # tokens de texte par extrait (le reste va au titre rappelé en tête)
+RECOUVREMENT = 40
+LOT = 256
+
+modele = SentenceTransformer(MODELE)
+modele.max_seq_length = LU
+
+
+def decouper(texte):
+    texte = texte.strip()
+    if len(texte) &lt; 50:
+        return []
+    pos = modele.tokenizer(texte, add_special_tokens=False, return_offsets_mapping=True,
+                           verbose=False)[&quot;offset_mapping&quot;]
+    morceaux, debut = [], 0
+    while True:
+        fin = min(debut + TAILLE, len(pos))
+        if fin &lt; len(pos):                      # ne pas couper un mot
+            fin = next((k for k in range(fin, fin - 25, -1) if texte[pos[k][0] - 1].isspace()), fin)
+        morceaux.append(texte[pos[debut][0]:pos[fin - 1][1]].strip())
+        if fin &gt;= len(pos):
+            return morceaux
+        debut = fin - RECOUVREMENT
+        for k in range(debut, debut - 10, -1):
+            if texte[pos[k][0] - 1].isspace():
+                debut = k
+                break
+
+
+def extraits(chemin, titre, texte, meta, cle=&quot;&quot;):
+    court = &quot; &quot;.join(str(titre).split()[:16])
+    for i, m in enumerate(decouper(texte)):
+        yield f&quot;{chemin}::{cle}{i}&quot;, f&quot;[{court}] {m}&quot;, {**meta, &quot;source&quot;: chemin, &quot;rang&quot;: i}
+
+
+def extraits_wiki():
+    for p, fm, corps in fiches():
+        chemin = str(p.relative_to(BABEL))
+        meta = {&quot;slug&quot;: p.stem, &quot;kind&quot;: str(fm.get(&quot;kind&quot;, &quot;&quot;)), &quot;origin&quot;: str(fm.get(&quot;origin&quot;) or &quot;&quot;),
+                &quot;type&quot;: str(fm.get(&quot;type&quot;) or &quot;&quot;)}
+        projets = fm.get(&quot;projects&quot;) or {}
+        meta.update({nom_de_champ(n): True for n, note in projets.items() if note})
+        titre = fm.get(&quot;title&quot;, p.stem)
+        sections = (&quot;\n&quot; + corps).split(&quot;\n## &quot;)
+        sections.append(&quot;\n&quot;.join(f&quot;{n} : {note}&quot; for n, note in projets.items() if note))
+        for k, section in enumerate(sections):
+            yield from extraits(chemin, titre, section, meta, cle=f&quot;s{k}-&quot;)
+
+
+def extraits_textes():
+    # à quelle fiche appartient chaque texte
+    fiche_de = {t: p.stem for p, fm, _ in fiches() for t in (fm.get(&quot;texts&quot;) or [])}
+    for racine in (&quot;textes&quot;, &quot;sources&quot;, &quot;travaux&quot;):
+        for f in sorted((BABEL / racine).rglob(&quot;*&quot;)):
+            chemin = str(f.relative_to(BABEL))
+            if f.suffix.lower() not in (&quot;.txt&quot;, &quot;.md&quot;) or (racine == &quot;travaux&quot; and &quot;archive&quot; in chemin.lower().split(&quot;/&quot;)[:-1]):
+                continue
+            yield from extraits(chemin, f.stem, f.read_text(encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;),
+                                {&quot;zone&quot;: racine, &quot;fiche&quot;: fiche_de.get(chemin, &quot;&quot;)})
+
+
+def synchroniser(client, nom, voulu, refaire):
+    if refaire:
+        try:
+            client.delete_collection(nom)
+        except Exception:
+            pass
+    c = client.get_or_create_collection(nom, metadata={&quot;hnsw:space&quot;: &quot;cosine&quot;}, embedding_function=None)
+    c.modify(configuration={&quot;hnsw&quot;: {&quot;ef_search&quot;: 1000}})     # recherche plus large, donc plus sûre
+    d = tout_lire(c, [&quot;documents&quot;, &quot;metadatas&quot;])
+    ancien = {i: (t, m) for i, t, m in zip(d[&quot;ids&quot;], d[&quot;documents&quot;], d[&quot;metadatas&quot;])}
+    vus, lot, ecrits = set(), [], 0
+
+    def vider():
+        nonlocal ecrits
+        if lot:
+            ids, docs, metas = map(list, zip(*lot))
+            c.upsert(ids=ids, documents=docs, metadatas=metas,
+                     embeddings=modele.encode(docs, batch_size=64, show_progress_bar=False).tolist())
+            ecrits += len(lot)
+            lot.clear()
+
+    for i, texte, meta in voulu:
+        vus.add(i)
+        if ancien.get(i) != (texte, meta):
+            if i in ancien:                     # métadonnées retirées : repartir de zéro pour cet extrait
+                c.delete(ids=[i])
+            lot.append((i, texte, meta))
+            if len(lot) &gt;= LOT:
+                vider()
+    vider()
+    morts = [i for i in ancien if i not in vus]
+    for k in range(0, len(morts), 5000):
+        c.delete(ids=morts[k:k + 5000])
+    print(f&quot;{nom} : {c.count()} extraits ({ecrits} ajoutés ou modifiés, {len(morts)} retirés)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    INDEX.mkdir(exist_ok=True)
+    client = chromadb.PersistentClient(path=str(INDEX))
+    refaire = &quot;--tout-refaire&quot; in sys.argv
+    synchroniser(client, &quot;wiki&quot;, extraits_wiki(), refaire)
+    synchroniser(client, &quot;textes&quot;, extraits_textes(), refaire)</code></pre>
+<h3
+id="outilschercher.py-recherche-par-le-sens"><code>outils/chercher.py</code>
+: recherche par le sens</h3>
+<pre class="python"><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Recherche par le sens.
+Usage : python3 outils/chercher.py &quot;question&quot; [--dans wiki|textes] [-n 8] [--kind concept] [--projet nom]&quot;&quot;&quot;
+import argparse
+import chromadb
+from sentence_transformers import SentenceTransformer
+from commun import INDEX, MODELE, nom_de_champ
+
+a = argparse.ArgumentParser()
+a.add_argument(&quot;question&quot;); a.add_argument(&quot;--dans&quot;, default=&quot;wiki&quot;, choices=[&quot;wiki&quot;, &quot;textes&quot;])
+a.add_argument(&quot;-n&quot;, type=int, default=8); a.add_argument(&quot;--kind&quot;); a.add_argument(&quot;--projet&quot;)
+args = a.parse_args()
+conditions = [c for c in ({&quot;kind&quot;: args.kind} if args.kind else None,
+                          {nom_de_champ(args.projet): True} if args.projet else None) if c]
+ou = None if not conditions else conditions[0] if len(conditions) == 1 else {&quot;$and&quot;: conditions}
+c = chromadb.PersistentClient(path=str(INDEX)).get_collection(args.dans, embedding_function=None)
+v = SentenceTransformer(MODELE).encode([args.question]).tolist()
+r = c.query(query_embeddings=v, n_results=args.n, where=ou, include=[&quot;documents&quot;, &quot;metadatas&quot;, &quot;distances&quot;])
+for texte, m, d in zip(r[&quot;documents&quot;][0], r[&quot;metadatas&quot;][0], r[&quot;distances&quot;][0]):
+    print(f&quot;\n— {m[&#39;source&#39;]}  (proximité {1 - d:.2f})&quot; + (f&quot;  fiche : {m[&#39;fiche&#39;]}&quot; if m.get(&quot;fiche&quot;) else &quot;&quot;))
+    print(&quot; &quot;.join(texte.split())[:600])</code></pre>
+<h3
+id="outilscontroler.py-vérifie-le-wiki-et-fait-le-catalogue"><code>outils/controler.py</code>
+: vérifie le wiki et fait le catalogue</h3>
+<pre class="python"><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Contrôle la cohérence du wiki et régénère wiki/index.md (le catalogue, jamais écrit à la main).
+Usage : python3 outils/controler.py&quot;&quot;&quot;
+import re
+from commun import BABEL, WIKI, DOSSIERS_WIKI, fiches
+
+ORIGINES = {&quot;reference&quot;: {&quot;imported&quot;, &quot;analysis&quot;, &quot;secondary&quot;},
+            &quot;source&quot;: {&quot;self&quot;, &quot;shared&quot;, &quot;external&quot;},
+            &quot;concept&quot;: {&quot;self&quot;, &quot;external&quot;, &quot;collaborative&quot;},
+            &quot;thesis&quot;: {&quot;self&quot;, &quot;external&quot;, &quot;collaborative&quot;}}
+TYPES = {
+    &quot;reference&quot;: {&quot;article&quot;, &quot;book&quot;, &quot;chapter&quot;, &quot;dissertation&quot;, &quot;catalogue&quot;, &quot;interview&quot;, &quot;web_page&quot;,
+                  &quot;artwork&quot;, &quot;image_set&quot;, &quot;film&quot;, &quot;audio&quot;, &quot;other&quot;},
+    &quot;source&quot;: {&quot;publication&quot;, &quot;translation&quot;, &quot;research_notes&quot;, &quot;teaching&quot;, &quot;artwork&quot;, &quot;artistic_project&quot;,
+               &quot;archive&quot;, &quot;image_set&quot;, &quot;transcript&quot;, &quot;correspondence&quot;, &quot;other&quot;},
+    &quot;entity&quot;: {&quot;person&quot;, &quot;collective&quot;, &quot;work&quot;, &quot;place&quot;, &quot;event&quot;, &quot;institution&quot;},
+}
+LIEN = re.compile(r&quot;\[[^\]]*\]\(([^)#]+\.md)\)&quot;)
+
+toutes = list(fiches())
+connus = {p.resolve() for p, _, _ in toutes}
+journal = (WIKI / &quot;log.md&quot;).read_text(encoding=&quot;utf-8&quot;) if (WIKI / &quot;log.md&quot;).exists() else &quot;&quot;
+fautes, cibles, catalogue = [], set(), {}
+for p, fm, corps in toutes:
+    s = p.stem
+    def faute(t): fautes.append(f&quot;[{s}] {t}&quot;)
+    if &quot;_erreur&quot; in fm:
+        faute(fm[&quot;_erreur&quot;]); continue
+    kind = fm.get(&quot;kind&quot;)
+    if kind not in DOSSIERS_WIKI:
+        faute(f&quot;kind inconnu : {kind!r}&quot;); continue
+    if p.parent.name != DOSSIERS_WIKI[kind]:
+        faute(f&quot;une fiche {kind} va dans wiki/{DOSSIERS_WIKI[kind]}/&quot;)
+    if fm.get(&quot;id&quot;) != s:
+        faute(&quot;id différent du nom de fichier&quot;)
+    for champ in (&quot;title&quot;, &quot;date_added&quot;):
+        if not fm.get(champ):
+            faute(f&quot;champ manquant : {champ}&quot;)
+    if kind in ORIGINES and fm.get(&quot;origin&quot;) not in ORIGINES[kind]:
+        faute(f&quot;origin invalide : {fm.get(&#39;origin&#39;)!r}&quot;)
+    if kind in TYPES and fm.get(&quot;type&quot;) not in TYPES[kind]:
+        faute(f&quot;type hors liste : {fm.get(&#39;type&#39;)!r}&quot;)
+    for chemin in (fm.get(&quot;files&quot;) or []) + (fm.get(&quot;texts&quot;) or []):
+        if not (BABEL / chemin).exists():
+            faute(f&quot;fichier introuvable : {chemin}&quot;)
+    for cible in LIEN.findall(corps):
+        r = (p.parent / cible.replace(&quot;%20&quot;, &quot; &quot;)).resolve()
+        if r.is_relative_to(WIKI.resolve()):
+            if r in connus:
+                if r != p.resolve():
+                    cibles.add(r)
+            else:
+                faute(f&quot;lien cassé : {cible}&quot;)
+    if s not in journal:
+        faute(&quot;aucune entrée dans wiki/log.md&quot;)
+    catalogue.setdefault(kind, []).append((str(fm.get(&quot;title&quot;, s)), p, fm))
+
+lignes = [&quot;# Catalogue du wiki&quot;, &quot;&quot;, &quot;Fichier fabriqué par outils/controler.py. Ne pas le modifier à la main.&quot;, &quot;&quot;]
+for kind in DOSSIERS_WIKI:
+    if kind in catalogue:
+        lignes += [f&quot;## {kind} ({len(catalogue[kind])})&quot;, &quot;&quot;]
+        for titre, p, fm in sorted(catalogue[kind], key=lambda x: x[0].lower()):
+            infos = &quot; · &quot;.join(str(x) for x in (fm.get(&quot;type&quot;), fm.get(&quot;origin&quot;), &quot;, &quot;.join(fm.get(&quot;themes&quot;) or [])) if x)
+            lignes.append(f&quot;- [{titre}]({p.relative_to(WIKI)}) — {infos}&quot;)
+        lignes.append(&quot;&quot;)
+catalogue_md = WIKI / &quot;index.md&quot;
+if catalogue_md.exists() and &quot;Fichier fabriqué par outils/controler.py&quot; not in catalogue_md.read_text(encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;):
+    print(&quot;ATTENTION : wiki/index.md n&#39;a pas été fabriqué par ce programme. Il n&#39;est pas écrasé ; le déplacer d&#39;abord.&quot;)
+else:
+    catalogue_md.write_text(&quot;\n&quot;.join(lignes), encoding=&quot;utf-8&quot;)
+seules = [p.stem for p, fm, _ in toutes if p.resolve() not in cibles]
+print(f&quot;{len(toutes)} fiches ; {len(fautes)} faute(s) ; {len(seules)} fiche(s) qu&#39;aucune autre ne cite&quot;)
+for f in fautes:
+    print(&quot;  &quot;, f)
+if seules:
+    print(&quot;À relier :&quot;, &quot;, &quot;.join(seules[:30]))
+
+# documents de sources/ qu&#39;aucune fiche ne décrit encore
+decrits = {str(c) for _, fm, _ in toutes for champ in (&quot;files&quot;, &quot;texts&quot;) for c in (fm.get(champ) or [])}
+a_ficher = []
+for f in sorted((BABEL / &quot;sources&quot;).rglob(&quot;*&quot;)):
+    if not f.is_file() or f.name.startswith(&quot;.&quot;):
+        continue
+    if f.suffix.lower() == &quot;.md&quot; and f.with_suffix(&quot;&quot;).is_file():
+        continue                                   # description d&#39;une image : elle accompagne l&#39;image
+    chemin = str(f.relative_to(BABEL))
+    if chemin not in decrits:
+        a_ficher.append(chemin)
+(BABEL / &quot;journal&quot;).mkdir(exist_ok=True)
+(BABEL / &quot;journal&quot; / &quot;a_ficher.txt&quot;).write_text(&quot;\n&quot;.join(a_ficher), encoding=&quot;utf-8&quot;)
+print(f&quot;{len(a_ficher)} document(s) sans fiche (liste : journal/a_ficher.txt)&quot;)</code></pre>
+<h3
+id="outilseprouver.py-éprouve-la-recherche"><code>outils/eprouver.py</code>
+: éprouve la recherche</h3>
+<pre class="python"><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Éprouve la recherche : tire des passages au milieu des documents et vérifie que l&#39;index les retrouve.
+Usage : python3 outils/eprouver.py [-n 100]   (à lancer après tout changement de réglage)&quot;&quot;&quot;
+import random, sys
+import chromadb
+from sentence_transformers import SentenceTransformer
+from commun import INDEX, MODELE, tout_lire
+
+n = int(sys.argv[sys.argv.index(&quot;-n&quot;) + 1]) if &quot;-n&quot; in sys.argv else 100
+c = chromadb.PersistentClient(path=str(INDEX)).get_collection(&quot;textes&quot;, embedding_function=None)
+d = tout_lire(c, [&quot;documents&quot;, &quot;metadatas&quot;])
+rng = random.Random(1)
+cas = [(t.split(), m[&quot;source&quot;]) for t, m in zip(d[&quot;documents&quot;], d[&quot;metadatas&quot;]) if len(t.split()) &gt;= 60]
+rng.shuffle(cas)
+cas = cas[:n]
+if not cas:
+    sys.exit(&quot;Pas encore assez de texte pour un essai.&quot;)
+modele = SentenceTransformer(MODELE)
+modele.max_seq_length = 256
+passage = document = 0
+for mots, source in cas:
+    i = rng.randrange(10, len(mots) - 30)
+    question = &quot; &quot;.join(mots[i:i + 25])
+    r = c.query(query_embeddings=modele.encode([question]).tolist(), n_results=10, include=[&quot;documents&quot;, &quot;metadatas&quot;])
+    cle = &quot; &quot;.join(mots[i + 8:i + 16])
+    passage += any(cle in &quot; &quot;.join(t.split()) for t in r[&quot;documents&quot;][0])
+    document += any(m[&quot;source&quot;] == source for m in r[&quot;metadatas&quot;][0])
+print(f&quot;{len(cas)} essais : passage retrouvé {100 * passage / len(cas):.0f} %, bon document {100 * document / len(cas):.0f} %&quot;)</code></pre>
+
+</main>
+</div>
+<script>
+const octets = Uint8Array.from(atob("LS0tCnRpdGxlOiAiQmFiZWwgOiB1biB3aWtpIGNvbmNlcHR1ZWwgYXZlYyBDbGF1ZGUiCnN1YnRpdGxlOiAiV2lraSBkb2N1bWVudGFpcmUgZXQgaW5kZXggc8OpbWFudGlxdWUgOiBwcmluY2lwZXMsIGNvbnN0cnVjdGlvbiwgaW5zdGFsbGF0aW9uIgpsYW5nOiBmci1GUgotLS0KCiMgQ29tbWVudCBsaXJlIGNlIGRvY3VtZW50Cgp8IFBhcnRpZSB8IENvbnRlbnUgfCBQb3VyIHF1aSB8CnwtLS18LS0tfC0tLXwKfCAxLiBDb21wcmVuZHJlIHwgbGVzIHByaW5jaXBlcywgbGUgZm9uY3Rpb25uZW1lbnQsIGxlcyBsaW1pdGVzIHwgdm91cyB8CnwgMi4gVm9zIGRvc3NpZXJzIGV0IHZvcyBkb2N1bWVudHMgfCBjZSBxdWUgdm91cyBwcsOpcGFyZXosIGNlIHF1ZSBDbGF1ZGUgY29uc3RydWl0IGF1dG91ciB8IHZvdXMgfAp8IDMuIEluc3RhbGxhdGlvbiwgcGFzIMOgIHBhcyB8IHNlcHQgw6l0YXBlcywgYXZlYyBsZXMgbWVzc2FnZXMgw6AgZW52b3llciB8IHZvdXMgfAp8IDQuIEF1IHF1b3RpZGllbiB8IGxlcyBmb3JtdWxlcyBjb3VyYW50ZXMgZXQgZGVzIGV4ZW1wbGVzIHwgdm91cyB8CnwgNS4gRmFjdWx0YXRpZiA6IGxlIHRyYXZhaWwgY29sbGFib3JhdGlmIHwgw6ljcmlyZSBhdmVjIENsYXVkZSwgc2kgdm91cyBsZSBzb3VoYWl0ZXogfCB2b3VzIHwKfCA2LiBDYWhpZXIgZGVzIGNoYXJnZXMgfCBsYSBjb25zdHJ1Y3Rpb24gZMOpdGFpbGzDqWUgZXQgbGVzIHByb2dyYW1tZXMgfCAqKkNsYXVkZSoqICh2b3VzIHBvdXZleiBsZSBsaXJlLCB2b3VzIG4nYXZleiByaWVuIMOgIHkgZmFpcmUpIHwKClBhcnRvdXQsIGRldXggbWVudGlvbnMgZGlzZW50IHF1aSBhZ2l0IDogKipWT1VTKiogZXQgKipDTEFVREUqKi4KCioqQmFiZWwqKiBlc3QgbGUgbm9tIGR1IGRvc3NpZXIsIGV0IGRlIHRvdXQgY2UgcXUnaWwgY29udGllbnQgOiB2b3MgZG9jdW1lbnRzLCBsZSB3aWtpLCBsJ2luZGV4LiBJbCBzZSByYW5nZSBkYW5zIHZvdHJlIGRvc3NpZXIgcmFjaW5lLCDDoCBjw7R0w6kgZGUgdm9zIHByb2pldHMsIHNhbnMgeSB0b3VjaGVyLgoKKipFbiB1bmUgcGhyYXNlIDoqKiB2b3VzIGTDqXBvc2V6IHZvcyBkb2N1bWVudHMgdGVscyBxdSdpbHMgc29udCBkYW5zIGRldXggZG9zc2llcnMsIHZvdXMgcGFybGV6IMOgIENsYXVkZSwgZXQgaWwgZmFpdCBsZSByZXN0ZS4KClJpZW4gaWNpIG4nZXN0IGZpZ8OpLiBMZXMgZG9zc2llcnMsIGxlcyBub21zLCBsZXMgbGlzdGVzIGRlIHZhbGV1cnMgc29udCB1biBwb2ludCBkZSBkw6lwYXJ0IHF1aSBhIGZhaXQgc2VzIHByZXV2ZXMgYWlsbGV1cnMsIHN1ciB1biBjb3JwdXMgZGUgcGx1c2lldXJzIGNlbnRhaW5lcyBkZSBmaWNoZXMuIEJhYmVsIGRvaXQgcHJlbmRyZSBsYSBmb3JtZSBkZSB2b3RyZSB0cmF2YWlsLCBwYXMgbCdpbnZlcnNlLgoKIyAxLiBDb21wcmVuZHJlCgojIyBMZSBwcm9ibMOobWUKCkF1IGZpbCBkZXMgYW5uw6llcyBzJ2FjY3VtdWxlbnQgZGVzIGxpdnJlcywgZGVzIGFydGljbGVzLCBkZXMgbm90ZXMsIGRlcyBpbWFnZXMsIGRlcyBicm91aWxsb25zLiBPbiBzYWl0IHF1J29uIGEgbHUgcXVlbHF1ZSBjaG9zZSwgbWFpcyBwbHVzIG/DuSA7IG9uIHJlZmFpdCB1biByYWlzb25uZW1lbnQgZMOpasOgIGZhaXQgOyB1biBsaWVuIGVudHJlIGRldXggbGVjdHVyZXMgYW5jaWVubmVzIG5lIHNlIGZhaXQgamFtYWlzLiBVbmUgY29udmVyc2F0aW9uIGF2ZWMgdW5lIGludGVsbGlnZW5jZSBhcnRpZmljaWVsbGUgbid5IGNoYW5nZSByaWVuIMOgIGVsbGUgc2V1bGUgOiBlbGxlIG91YmxpZSBkJ3VuZSBzw6lhbmNlIMOgIGwnYXV0cmUgZXQgcGFybGUgZGUgbcOpbW9pcmUuCgpCYWJlbCByw6lwb25kIHBhciBkZXV4IG9iamV0cyBjb21wbMOpbWVudGFpcmVzLCBxdWkgcmVzdGVudCBzdXIgdm90cmUgb3JkaW5hdGV1ci4KCiMjIExlIHdpa2kgOiBsYSBtw6ltb2lyZSBkZSBjZSBxdWUgbCdvbiBhIGNvbXByaXMKCkRlcyBkb2N1bWVudHMgcmFuZ8OpcyBuZSBzYXZlbnQgcmllbiBsZXMgdW5zIGRlcyBhdXRyZXMuIE9uIHkgY2hlcmNoZSwgb24gcmV0cm91dmUgZGVzIHBhc3NhZ2VzLCBtYWlzIGlsIGZhdXQgY2hhcXVlIGZvaXMgcmVsaXJlLCBjb21wYXJlciwganVnZXIsIGV0IGNlIHRyYXZhaWwgZGlzcGFyYcOudCBhdmVjIGxhIGNvbnZlcnNhdGlvbi4gKipMZSB3aWtpIGxlIGNvbnNlcnZlLioqIEMnZXN0IHVuIGVuc2VtYmxlIGRlIGZpY2hlcyBjb3VydGVzLCByZWxpw6llcyBlbnRyZSBlbGxlcywgcXVlIENsYXVkZSDDqWNyaXQgZXQgdGllbnQgw6Agam91ciBzb3VzIHZvdHJlIGNvbnRyw7RsZSA6IHVuICoqTExNLXdpa2kqKi4KCiMjIyBMZXMgc291cmNlcyBldCBsZXMgY29uY2VwdHMKClRvdXQgcmVwb3NlIHN1ciBkZXV4IHNvcnRlcyBkZSBmaWNoZXMuCgotICoqTGEgZmljaGUgZGUgc291cmNlIHBvcnRlIHN1ciB1biBzZXVsIGRvY3VtZW50LioqIEVsbGUgcmVuZCBmaWTDqGxlbWVudCBjZSBxdSdhZmZpcm1lIGNlIGxpdnJlLCBjZXQgYXJ0aWNsZSwgY2V0dGUgYXJjaGl2ZSwgY2V0dGUgaW1hZ2UsIGVuIHPDqXBhcmFudCBjZSBxdWUgZGl0IGwnYXV0ZXVyIGRlIGNlIHF1ZSB2b3VzIGVuIHRpcmV6LiBVbmUgZm9pcyDDqWNyaXRlLCBlbGxlIGJvdWdlIHBldS4KLSAqKkxhIGZpY2hlIGRlIGNvbmNlcHQgcG9ydGUgc3VyIHVuZSBpZMOpZSwgw6AgdHJhdmVycyB0b3VzIGxlcyBkb2N1bWVudHMuKiogQXVjdW4gdGV4dGUgbmUgbGEgY29udGllbnQgdGVsbGUgcXVlbGxlIDogZWxsZSBuYcOudCBkZSBsYSBjb25mcm9udGF0aW9uIGRlcyBzb3VyY2VzLiBFbGxlIGTDqWZpbml0LCByYXBwcm9jaGUsIG9wcG9zZSwgZXQgbGFpc3NlIG91dmVydGVzIGxlcyBxdWVzdGlvbnMgcXVpIGxlIHJlc3RlbnQuIENoYXF1ZSBsZWN0dXJlIG5vdXZlbGxlIHBldXQgbGEgbW9kaWZpZXIuCgpMYSBwcmVtacOocmUgcsOpcG9uZCDDoCDCqyBxdWUgZGl0IGNlIHRleHRlID8gwrssIGxhIHNlY29uZGUgw6AgwqsgcXUnZW4gZGlzZW50IGxlcyB0ZXh0ZXMsIGRhbnMgbGV1cnMgYWNjb3JkcyBldCBsZXVycyBkw6lzYWNjb3JkcywgZXQgcXUnZW4gcGVuc29ucy1ub3VzID8gwrsuCgpMZXMgbGllbnMgdm9udCBkYW5zIGxlcyBkZXV4IHNlbnMuIFVuIGRvY3VtZW50IG5vdXJyaXQgcGx1c2lldXJzIGNvbmNlcHRzIDsgdW4gY29uY2VwdCByw6l1bml0IGRlcyBkb2N1bWVudHMgcXVpIHMnaWdub3JlbnQgOiB1biB0cmFpdMOpLCB1biBwb8OobWUsIHVuZSBwaG90b2dyYXBoaWUsIHVuZSBkZSB2b3Mgbm90ZXMuIERlIGNlIGNyb2lzZW1lbnQgc29ydCBjZSBxdSdhdWN1biBkb2N1bWVudCBuZSBkaXNhaXQgc2V1bCA6IHVuZSBwYXJlbnTDqSwgdW4gZMOpc2FjY29yZCwgdW4gbWFucXVlLiBMYSBmaWNoZSBkZSBzb3VyY2UgZ2FyZGUgbGEgcHJldXZlLCBsYSBmaWNoZSBkZSBjb25jZXB0IHBvcnRlIGxhIHLDqWZsZXhpb24sIGV0IGwnb24gcGV1dCB0b3Vqb3VycyByZW1vbnRlciBkZSBsJ3VuZSDDoCBsJ2F1dHJlIHBvdXIgdsOpcmlmaWVyLgoKRCdhdXRyZXMgZmljaGVzIGNvbXBsw6h0ZW50IGNlIGRpc3Bvc2l0aWYgOiAqKmxlcyBwZXJzb25uZXMgZXQgbGVzIMWTdXZyZXMqKiwgbWFpcyBhdXNzaSBsZXMgY29sbGVjdGlmcywgbGVzIGxpZXV4LCBsZXMgw6l2w6luZW1lbnRzIGV0IGxlcyBpbnN0aXR1dGlvbnMgOyBldCAqKmxlcyB0aMOoc2VzKiosIGRlcyBhZmZpcm1hdGlvbnMgcXVlIGwnb24gcGV1dCBjb250ZXN0ZXIuCgojIyMgw4AgcXVvaSBjZWxhIHNlcnQKCkxlIHdpa2kgZXN0IHVuZSBzdHJ1Y3R1cmUgcXVlIGwnb24gaW50ZXJyb2dlIGF1IGNvdXJzIGQndW4gdHJhdmFpbCBkZSByZWNoZXJjaGUgb3UgZGUgY3LDqWF0aW9uLiBTYSBmb25jdGlvbiBjZW50cmFsZSBlc3QgZGUgY29uY2VwdHVhbGlzZXIgOiBjb21wcmVuZHJlIGxlcyBkb2N1bWVudHMgZXQgZW4gdGlyZXIgZGVzIGlkw6llcyBub21tw6llcyBldCBkw6lmaW5pZXMuIE9uIGwnaW50ZXJyb2dlIHN1ciBjZXMgaWTDqWVzLCBsZXMgY29uY2VwdHMsIHN1ciBsZXVycyBzb3VyY2VzIGV0IHN1ciBsZXMgcmVsYXRpb25zIGVudHJlIGV1eC4KCkF1dG91ciBkZSBjZSB0cmF2YWlsLCBxdWF0cmUgYXV0cmVzIGZvbmN0aW9ucy4KCi0gKipDb25zZXJ2ZXIqKiA6IGNlIHF1aSBhIMOpdMOpIGNvbXByaXMgcmVzdGUgZGlzcG9uaWJsZSBkJ3VuZSBzw6lhbmNlIMOgIGwnYXV0cmUuCi0gKipSZWxpZXIqKiA6IGRlcyBkb2N1bWVudHMgw6l0cmFuZ2VycyBsZXMgdW5zIGF1eCBhdXRyZXMgc2UgcmVqb2lnbmVudCBwYXIgbGVzIGNvbmNlcHRzLgotICoqQ29uZnJvbnRlcioqIDogY2hhcXVlIG5vdXZlbCBhcHBvcnQgZXN0IG1lc3Vyw6kgYXV4IGNvbmNlcHRzIGTDqWrDoCBmb3Jtw6lzLCBxdSdpbCBjb25maXJtZSwgbnVhbmNlLCBjb250cmVkaXQgb3Ugb2JsaWdlIMOgIHJlZm9uZHJlLgotICoqQXR0cmlidWVyKiogOiBjaGFxdWUgaWTDqWUgZ2FyZGUgc29uIG9yaWdpbmUsIHVuIGF1dGV1ciwgdm91cyBvdSBsZSBkaWFsb2d1ZS4KCkxlIHdpa2kgbidlc3QgZG9uYyBwYXMgdW4gY2F0YWxvZ3VlIGRlIHLDqXN1bcOpcy4gSWwgcyfDqXRvZmZlIMOgIGwndXNhZ2UgOiBxdWFuZCB1bmUgcXVlc3Rpb24gZmFpdCBhcHBhcmHDrnRyZSB1biBsaWVuLCBjZSBsaWVuIGVzdCDDqWNyaXQgZGFucyBsZXMgZmljaGVzLiBMZXMgZG9jdW1lbnRzIGV1eC1tw6ptZXMgbmUgc29udCBqYW1haXMgbW9kaWZpw6lzLiBWb3VzIHBvdXZleiBwYXJjb3VyaXIgbGUgd2lraSBzYW5zIENsYXVkZSwgYXZlYyB1biDDqWRpdGV1ciBncmF0dWl0IGNvbW1lIE9ic2lkaWFuLCBxdWkgYWZmaWNoZSBsZXMgbGllbnMgZXQgbGV1ciBncmFwaGUuCgojIyBMZSBSQUcgOiByZXRyb3V2ZXIgcGFyIGxlIHNlbnMKCioqUkFHKiogc2lnbmlmaWUgKlJldHJpZXZhbC1BdWdtZW50ZWQgR2VuZXJhdGlvbiosIMKrIGfDqW7DqXJhdGlvbiBhdWdtZW50w6llIHBhciBsYSByZWNoZXJjaGUgwrsgOiBhdmFudCBkZSByw6lwb25kcmUsIENsYXVkZSB2YSBjaGVyY2hlciBkZXMgcGFzc2FnZXMgZGFucyB2b3MgZG9jdW1lbnRzIGV0IHMnYXBwdWllIHN1ciBldXguCgpMYSByZWNoZXJjaGUgcydhcHB1aWUgc3VyIHVuICoqaW5kZXggc8OpbWFudGlxdWUqKiA6CgoxLiBjaGFxdWUgdGV4dGUgZXN0IGTDqWNvdXDDqSBlbiBleHRyYWl0cyBkJ3VuIHBhcmFncmFwaGUgZW52aXJvbiA7CjIuIHVuIHBldGl0IG1vZMOobGUsIHF1aSB0b3VybmUgc3VyIHZvdHJlIG9yZGluYXRldXIsIHRyYWR1aXQgY2hhcXVlIGV4dHJhaXQgZW4gdW5lIGxpc3RlIGRlIG5vbWJyZXMgcmVwcsOpc2VudGFudCBzb24gc2VucyA7CjMuIHZvdHJlIHF1ZXN0aW9uIGVzdCB0cmFkdWl0ZSBkZSBsYSBtw6ptZSBmYcOnb24sIGV0IGwnb24gcmV0aWVudCBsZXMgZXh0cmFpdHMgbGVzIHBsdXMgcHJvY2hlcy4KCk9uIHJldHJvdXZlIGFpbnNpIHVuIHBhc3NhZ2Ugc3VyIMKrIGxhIGNhcHR1cmUgZHUgcmVnYXJkIMK7IGVuIGRlbWFuZGFudCDCqyBjb21tZW50IGxhIHB1YmxpY2l0w6kgZMOpdG91cm5lIGwnYXR0ZW50aW9uIMK7LCBzYW5zIGF1Y3VuIG1vdCBjb21tdW4uIExlIG1vZMOobGUgY2hvaXNpIGNvbXByZW5kIGRlIG5vbWJyZXVzZXMgbGFuZ3VlcyA6IHVuZSBxdWVzdGlvbiBlbiBmcmFuw6dhaXMgcGV1dCByYW1lbmVyIHVuIHRleHRlIGFuZ2xhaXMgb3UgaXRhbGllbi4KCioqVW4gcGnDqGdlIMOgIGNvbm5hw650cmUuKiogQ2VzIG1vZMOobGVzIG5lIGxpc2VudCBxdSd1bmUgbG9uZ3VldXIgbGltaXTDqWUgZGUgY2hhcXVlIGV4dHJhaXQgZXQgaWdub3JlbnQgbGUgcmVzdGUgKnNhbnMgbGUgc2lnbmFsZXIqLiBEZXMgZXh0cmFpdHMgdHJvcCBsb25ncyBkb25uZW50IHVuIGluZGV4IHF1aSBwYXJhw650IGNvbXBsZXQgZXQgcXVpIG5lIGNvdXZyZSBxdSd1bmUgcGV0aXRlIHBhcnRpZSBkZXMgdGV4dGVzLiBMZXMgcHJvZ3JhbW1lcyBkZSBCYWJlbCBkw6ljb3VwZW50IGVuIGNvbnPDqXF1ZW5jZSwgZXQgdW4gcHJvZ3JhbW1lIGQnw6lwcmV1dmUgcGVybWV0IGRlIGxlIHbDqXJpZmllci4gKipDTEFVREUqKiBzJ2VuIGNoYXJnZS4KCiMjIENvbW1lbnQgbGVzIGRldXggdHJhdmFpbGxlbnQgZW5zZW1ibGUKCnwgfCBMZSB3aWtpIHwgTCdpbmRleCBzw6ltYW50aXF1ZSB8CnwtLS18LS0tfC0tLXwKfCBDb250aWVudCB8IGRlcyBmaWNoZXMgcsOpZGlnw6llcywgcmVsacOpZXMsIHR5cMOpZXMgfCB0b3VzIGxlcyB0ZXh0ZXMsIGTDqWNvdXDDqXMgfAp8IFLDqXBvbmQgw6AgfCDCqyBRdSdlbiBzYXZvbnMtbm91cyA/IFF1J2VuIHBlbnNvbnMtbm91cyA/IMK7IHwgwqsgT8O5IGVzdC1pbCBxdWVzdGlvbiBkZSBjZWxhID8gwrsgfAp8IEZvcmNlIHwgc3RydWN0dXJlLCBsaWVucywganVnZW1lbnQgfCBleGhhdXN0aXZpdMOpLCByYXBwcm9jaGVtZW50cyBpbXByw6l2dXMgfAp8IEZhaWJsZXNzZSB8IG5lIGNvbnRpZW50IHF1ZSBjZSBxdSdvbiB5IGEgbWlzIHwgbmUganVnZSByaWVuLCBwZXV0IG1hbnF1ZXIgdW4gcGFzc2FnZSB8CgpMJ29yZHJlIGRlIGNvbnN1bHRhdGlvbiB2YSBkdSBwbHVzIMOpbGFib3LDqSBhdSBwbHVzIGJydXQgOgoKMS4gbGUgKipjYXRhbG9ndWUqKiBldCBsZXMgKipsaWVucyoqIGRlcyBmaWNoZXMgOwoyLiBsYSByZWNoZXJjaGUgc8OpbWFudGlxdWUgKipkYW5zIGxlcyBmaWNoZXMqKiA7CjMuIGxhIHJlY2hlcmNoZSBzw6ltYW50aXF1ZSAqKmRhbnMgbGVzIHRleHRlcyoqLCBwb3VyIGNpdGVyIGV4YWN0ZW1lbnQgOwo0LiBsZSAqKndlYioqLCBxdWFuZCBCYWJlbCBuZSBzdWZmaXQgcGFzLgoKRXQgbGUgbW91dmVtZW50IHJldmllbnQgOiBjZSBxdSdvbiB0cm91dmUgZW4gMyBvdSBlbiA0IGVucmljaGl0IGxlcyBmaWNoZXMuCgojIyBBdSBkw6lwYXJ0LCBwdWlzIGF1IGZpbCBkdSB0ZW1wcwoKVm91cyBkw6lwb3NleiBkJ2VtYmzDqWUgdG91dCB2b3RyZSBmb25kcy4gKipDTEFVREUqKiBsJ2luZGV4ZSwgcHVpcyBmYWl0IGxlcyBmaWNoZXMgZGUgdG91cyBsZXMgZG9jdW1lbnRzLiBFbnN1aXRlLCBjaGFxdWUgbm91dmVhdSBkb2N1bWVudCBlc3QgaW5kZXjDqSBldCBmaWNow6kgw6Agc29uIGFycml2w6llLiBVbiBwcmVtaWVyIGZvbmRzIGltcG9ydGFudCBkZW1hbmRlIGR1IHRlbXBzIGV0IGNvbnNvbW1lIHVuZSBwYXJ0IG5vdGFibGUgZGUgdm90cmUgYWJvbm5lbWVudCA7IHNpIHVuZSBsaW1pdGUgZXN0IGF0dGVpbnRlLCBDbGF1ZGUgcmVwcmVuZCBsw6Agb8O5IGlsIHMnw6l0YWl0IGFycsOqdMOpLgoKIyMgTGVzIGxpbWl0ZXMsIHNhbnMgZMOpdG91cgoKLSBDbGF1ZGUgcGV1dCBzZSB0cm9tcGVyLCB5IGNvbXByaXMgZGFucyB1bmUgZmljaGUuIFRvdXRlIGNpdGF0aW9uIGRlc3RpbsOpZSDDoCBwYXJhw650cmUgc2UgdsOpcmlmaWUgZGFucyBsZSBkb2N1bWVudCBvcmlnaW5hbC4KLSBMYSByZWNoZXJjaGUgc8OpbWFudGlxdWUgbWFucXVlIHBhcmZvaXMgY2UgcXVpIGVzdCBsw6AuIMKrIEplIG4nYWkgcmllbiB0cm91dsOpIMK7IG5lIHZldXQgcGFzIGRpcmUgwqsgY2VsYSBuJ2V4aXN0ZSBwYXMgwrsuIFBvdXIgdW4gbm9tIG91IHVuZSBleHByZXNzaW9uIGV4YWN0ZSwgZGVtYW5kZXogYXVzc2kgdW5lIHJlY2hlcmNoZSBwYXIgbW90cy4KLSBDZSBxdWUgQ2xhdWRlIGRpdCBkZSBzZXMgY29ubmFpc3NhbmNlcyBnw6luw6lyYWxlcyBkb2l0IMOqdHJlIGRpc3Rpbmd1w6kgZGUgY2UgcXVpIHZpZW50IGRlIEJhYmVsLiBFeGlnZXogY2V0dGUgZGlzdGluY3Rpb24uCgojIDIuIFZvcyBkb3NzaWVycyBldCB2b3MgZG9jdW1lbnRzCgojIyBMJ2FyYm9yZXNjZW5jZSBjb21wbMOodGUKCmBCYWJlbGAgZXN0IHVuIGRvc3NpZXIgcGxhY8OpIGRhbnMgdm90cmUgZG9zc2llciByYWNpbmUuIFRvdXQgY2UgcXVpIGxlIGNvbmNlcm5lIHkgZXN0IHJhbmfDqS4gTGEgY29sb25uZSBkZSBkcm9pdGUgZGl0IHF1aSBjcsOpZS4KCmBgYAp2b3RyZSBkb3NzaWVyIHJhY2luZS8K4pSc4pSA4pSAIENMQVVERS5tZCAgICAgICAgICAgICAgICAgbGUgdsO0dHJlLCBxdWkgcmXDp29pdCBxdWVscXVlcyBsaWduZXMK4pSc4pSA4pSAIHZvcyBwcm9qZXRzLyAgICAgICAgICAgICAgaW5jaGFuZ8OpcwrilJTilIDilIAgQmFiZWwvICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBWT1VTCiAgICDilJzilIDilIAgc291cmNlcy8gICAgICAgICAgICAgIGxlcyBvcmlnaW5hdXgsIGphbWFpcyBtb2RpZmnDqXMgICAgICBWT1VTCiAgICDilIIgICDilJzilIDilIAgbW9pLyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgVk9VUwogICAg4pSCICAg4pSCICAg4pSc4pSA4pSAIHB1YmxpY2F0aW9ucy8gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgc3VnZ2VzdGlvbgogICAg4pSCICAg4pSCICAg4pSc4pSA4pSAIHRyYWR1Y3Rpb25zLyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgc3VnZ2VzdGlvbgogICAg4pSCICAg4pSCICAg4pSc4pSA4pSAIG5vdGVzLyAgICAgICAgbm90ZXMgZGUgcmVjaGVyY2hlLCBjYXJuZXRzICAgICAgICAgc3VnZ2VzdGlvbgogICAg4pSCICAg4pSCICAg4pSc4pSA4pSAIGNvdXJzLyAgICAgICAgcMOpZGFnb2dpZSAgICAgICAgICAgICAgICAgICAgICAgICAgIHN1Z2dlc3Rpb24KICAgIOKUgiAgIOKUgiAgIOKUlOKUgOKUgCBwcm9qZXRzLyAgICAgIGRvc3NpZXJzIGFydGlzdGlxdWVzICAgICAgICAgICAgICAgIHN1Z2dlc3Rpb24KICAgIOKUgiAgIOKUlOKUgOKUgCBhdXRyZXMvICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBWT1VTCiAgICDilIIgICAgICAg4pSc4pSA4pSAIHRleHRlcy8gICAgICAgbGl2cmVzLCBhcnRpY2xlcywgZW50cmV0aWVucyAgICAgICAgc3VnZ2VzdGlvbgogICAg4pSCICAgICAgIOKUnOKUgOKUgCBpbWFnZXMvICAgICAgIGFyY2hpdmVzIGljb25vZ3JhcGhpcXVlcyAgICAgICAgICAgIHN1Z2dlc3Rpb24KICAgIOKUgiAgICAgICDilJTilIDilIAgYXVkaW92aXN1ZWwvICBzb25zLCBmaWxtcywgdHJhbnNjcmlwdGlvbnMgICAgICAgICBzdWdnZXN0aW9uCiAgICDilJzilIDilIAgdGV4dGVzLyAgICAgICAgICAgICAgIHZlcnNpb25zIHRleHRlIGRlcyBkb2N1bWVudHMgICAgICAgIENMQVVERQogICAg4pSc4pSA4pSAIHdpa2kvICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBDTEFVREUKICAgIOKUgiAgIOKUnOKUgOKUgCBpbmRleC5tZCAgICAgICAgICBsZSBjYXRhbG9ndWUKICAgIOKUgiAgIOKUnOKUgOKUgCBsb2cubWQgICAgICAgICAgICBqb3VybmFsIGRlcyBham91dHMKICAgIOKUgiAgIOKUnOKUgOKUgCBzb3VyY2VzLyAgICAgICAgICB1bmUgZmljaGUgcGFyIGRvY3VtZW50CiAgICDilIIgICDilJzilIDilIAgY29uY2VwdHMvICAgICAgICAgaWTDqWVzIGV0IHRow6hzZXMKICAgIOKUgiAgIOKUlOKUgOKUgCBlbnRpdGllcy8gICAgICAgICBwZXJzb25uZXMsIMWTdXZyZXMsIGxpZXV4CiAgICDilJzilIDilIAgb3V0aWxzLyAgICAgICAgICAgICAgIGxlcyBwcm9ncmFtbWVzICAgICAgICAgICAgICAgICAgICAgIENMQVVERQogICAg4pSc4pSA4pSAIGluZGV4X3NlbWFudGlxdWUvICAgICBsJ2luZGV4IChvbiBuJ3kgdG91Y2hlIHBhcykgICAgICAgICBDTEFVREUKICAgIOKUnOKUgOKUgCBqb3VybmFsLyAgICAgICAgICAgICAgY29tcHRlIHJlbmR1IGRlcyBzw6lhbmNlcyAgICAgICAgICAgIENMQVVERQogICAg4pSc4pSA4pSAIENMQVVERS5tZCAgICAgICAgICAgICBsZXMgcsOoZ2xlcyBkZSBCYWJlbCAgICAgICAgICAgICAgICAgQ0xBVURFCiAgICDilJTilIDilIAgYV90cm91dmVyLm1kICAgICAgICAgIGxlcyBkb2N1bWVudHMgcXVpIG1hbnF1ZW50ICAgICAgICAgIENMQVVERQpgYGAKCiMjIFZPVVMgOiBjZSBxdWUgdm91cyBwcsOpcGFyZXoKCk5lIGZhaXRlcyByaWVuIHBvdXIgbCdpbnN0YW50IDogY2VzIGdlc3RlcyBzb250IHJlcHJpcyBkYW5zIGwnb3JkcmUgw6AgbGEgcGFydGllIDMuCgoxLiBEYW5zIHZvdHJlIGRvc3NpZXIgcmFjaW5lLCBjcsOpZXIgYEJhYmVsYCwgcHVpcyBkZWRhbnMgYHNvdXJjZXNgLCBwdWlzIGBtb2lgIGV0IGBhdXRyZXNgLgoyLiAqKkNvcGllcioqIChuZSBwYXMgZMOpcGxhY2VyKSB2b3MgZG9jdW1lbnRzIGRhbnMgYG1vaWAgZXQgYGF1dHJlc2AgOiB0b3V0IHZvdHJlIGZvbmRzLgozLiBMZXMgc291cy1kb3NzaWVycyBjaS1kZXNzdXMgc29udCBkZXMgc3VnZ2VzdGlvbnMuIFNpIHZvcyBkb2N1bWVudHMgc29udCBkw6lqw6AgcmFuZ8OpcyBhdXRyZW1lbnQsIGNvcGlleiB2b3MgZG9zc2llcnMgdGVscyBxdWVscy4KNC4gKipOZSByaWVuIHJlbm9tbWVyLCBuZSByaWVuIGNvbnZlcnRpci4qKiBUb3VzIGxlcyBmb3JtYXRzIGNvdXJhbnRzIHZvbnQgOiBQREYsIFdvcmQsIFBhZ2VzLCB0ZXh0ZSwgRVBVQiwgcGFnZXMgd2ViLCBpbWFnZXMuCgoqKkxhIHNldWxlIGTDqWNpc2lvbiBxdWkgdm91cyByZXZpZW50IDogwqsgbW9pIMK7IG91IMKrIGxlcyBhdXRyZXMgwrsuKiogRWxsZSBnb3V2ZXJuZSB0b3V0IGxlIHJlc3RlLCBldCBDbGF1ZGUgbmUgcGV1dCBwYXMgdG91am91cnMgbGEgZGV2aW5lci4KCi0gKipgc291cmNlcy9tb2lgKiogOiBjZSBxdWUgdm91cyBhdmV6IMOpY3JpdCwgdHJhZHVpdCwgY29uw6d1LiBDJ2VzdCB2b3RyZSBwZW5zw6llIGV0IHZvdHJlIHN0eWxlLiBDbGF1ZGUgcydlbiBzZXJ0IHBvdXIgc2F2b2lyIGNlIHF1ZSB2b3VzIGF2ZXogZMOpasOgIGRpdCwgcG91ciBuZSBwYXMgdm91cyBsJ2F0dHJpYnVlciDDoCB0b3J0LCBldCBwb3VyIGFwcHJlbmRyZSB2b3RyZSBtYW5pw6hyZSBkJ8OpY3JpcmUuCi0gKipgc291cmNlcy9hdXRyZXNgKiogOiBjZSBxdWUgZCdhdXRyZXMgb250IHByb2R1aXQuIENsYXVkZSBsZSBjaXRlLCBsZSByw6lzdW1lLCBsZSBkaXNjdXRlLCBzYW5zIGxlIGNvbmZvbmRyZSBhdmVjIHZvcyBwb3NpdGlvbnMuCi0gVW5lICoqdHJhZHVjdGlvbioqIGRlIHZvdXMgZXN0IMOgIGxhIGZvaXMgdm90cmUgdGV4dGUgZXQgY2VsdWkgZCd1biBhdXRyZS4gUmFuZ2V6LWxhIGRhbnMgYG1vaS90cmFkdWN0aW9uc2AgOyBsJ29yaWdpbmFsIHZhIGRhbnMgYGF1dHJlc2AsIGV0IENsYXVkZSByZWxpZSBsZXMgZGV1eC4KLSBVbiBkb3V0ZSA/IE1ldHRleiBkYW5zIGBhdXRyZXNgIGV0IGRpdGVzLWxlLgoKIyMgQ0xBVURFIDogY2UgcXUnaWwgZmFpdCBkZSB2b3MgZG9jdW1lbnRzCgotIGlsIGxlcyBjb252ZXJ0aXQgZW4gdGV4dGUsIHNhbnMgdG91Y2hlciBhdXggb3JpZ2luYXV4IDsKLSBpbCBjb25zdHJ1aXQgZXQgdGllbnQgw6Agam91ciBsJ2luZGV4IDsKLSBpbCDDqWNyaXQsICoqbm9tbWUqKiwgY2xhc3NlIGV0IHJlbGllIGxlcyBmaWNoZXMgKGxlcyBub21zIGRlcyBmaWNoZXMgZXQgZGVzIGZpY2hpZXJzIHF1J2lsIHTDqWzDqWNoYXJnZSBsdWktbcOqbWUgc3VpdmVudCBsYSBmb3JtZSBgYW5uw6llLWF1dGV1ci10aXRyZSBjb3VydGAgOyB2b3MgZmljaGllcnMgZ2FyZGVudCBsZXVycyBub21zKSA7Ci0gaWwgdGllbnQgbGUgY2F0YWxvZ3VlIGV0IGxlIGpvdXJuYWwsIGV0IGNvbnRyw7RsZSBsYSBjb2jDqXJlbmNlIDsKLSBpbCByZXDDqHJlIGxlcyBkb2N1bWVudHMgcXVlIHZvdXMgYWpvdXRleiBlbnN1aXRlLCBldCBsZXMgdHJhaXRlLgoKIyMgSW1hZ2VzLCBzb25zLCBmaWxtcwoKTCdpbmRleCBuZSBsaXQgcXVlIGR1IHRleHRlLiAqKkNMQVVERSoqIGRvbm5lIGRvbmMgw6AgY2hhcXVlIGltYWdlIChvdSBzw6lyaWUgY29ow6lyZW50ZSkgdW4gZmljaGllciBjb21wYWdub24gZGUgbcOqbWUgbm9tIHN1aXZpIGRlIGAubWRgIDoKCmBgYApzb3VyY2VzL2F1dHJlcy9pbWFnZXMvYXRsYXMtcGxhbmNoZTEyLmpwZwpzb3VyY2VzL2F1dHJlcy9pbWFnZXMvYXRsYXMtcGxhbmNoZTEyLmpwZy5tZApgYGAKCkNlIGZpY2hpZXIgY29udGllbnQgbCdhdXRldXIsIGxhIGRhdGUsIGxhIHByb3ZlbmFuY2UsIGxhIHNpdHVhdGlvbiBkZXMgZHJvaXRzLCBwdWlzICoqdW5lIGRlc2NyaXB0aW9uKiogKGNlIHF1J29uIHZvaXQsIGxlcyBpbnNjcmlwdGlvbnMsIGxlIGNvbnRleHRlKSBldCwgw6AgcGFydCwgbGVzIHJhcHByb2NoZW1lbnRzIGV0IGludGVycHLDqXRhdGlvbnMuICoqVk9VUyoqIGNvcnJpZ2V6IGxhIGRlc2NyaXB0aW9uIGV0IGFwcG9ydGV6IGNlIHF1ZSBsJ2ltYWdlIG5lIGRpdCBwYXMgKHByb3ZlbmFuY2UsIGRhdGUsIGRyb2l0cykuIFBvdXIgdW4gc29uIG91IHVuIGZpbG0gOiB1bmUgdHJhbnNjcmlwdGlvbiBvdSB1biByZWxldsOpLCBhdmVjIGRlcyByZXDDqHJlcyBkZSB0ZW1wcy4KCiMjIERyb2l0cyBldCBjb25maWRlbnRpYWxpdMOpCgotICoqQ0xBVURFKiogbm90ZSBzdXIgY2hhcXVlIGZpY2hlIGxhIHNpdHVhdGlvbiBkZXMgZHJvaXRzICjCqyBkb21haW5lIHB1YmxpYyDCuywgwqsgdG91cyBkcm9pdHMgcsOpc2VydsOpcyDCuywgwqsgY29tbXVuaXF1w6kgw6AgdGl0cmUgcHJpdsOpIMK74oCmKS4KLSAqKlRvdXQgY2UgcXVlIHZvdXMgcG9zZXogZGFucyBgc291cmNlcy9gIGVzdCBpbmRleMOpLioqIEwnaW5kZXggZXN0IHByaXbDqSBldCByZXN0ZSBzdXIgdm90cmUgb3JkaW5hdGV1ci4KLSBMZXMgZG9jdW1lbnRzIHJlc3RlbnQgc3VyIHZvdHJlIG9yZGluYXRldXIsIGV0IGwnaW5kZXggZXN0IGNhbGN1bMOpIHN1ciBwbGFjZS4gRW4gcmV2YW5jaGUsICoqY2UgcXVlIENsYXVkZSBsaXQgcG91ciB2b3VzIHLDqXBvbmRyZSBlc3QgdHJhbnNtaXMgw6AgQW50aHJvcGljKiouICoqVk9VUyoqIDogcG91ciBkZXMgZG9jdW1lbnRzIHNlbnNpYmxlcyAoaW7DqWRpdHMgZCdhdXRydWksIGNvcnJlc3BvbmRhbmNlLCBkb25uw6llcyBwZXJzb25uZWxsZXMpLCBkw6ljaWRleiBhdmFudCBkZSBsZXMgZMOpcG9zZXIsIGV0IHbDqXJpZmlleiBsZXMgcsOpZ2xhZ2VzIGRlIGNvbmZpZGVudGlhbGl0w6kgZGUgdm90cmUgY29tcHRlLgoKIyMgTGVzIHLDqGdsZXMgZGUgQmFiZWwgOiBgQ0xBVURFLm1kYAoKQydlc3QgbGUgZmljaGllciBsZSBwbHVzIGltcG9ydGFudC4gKipWb3VzIG4nYXZleiBqYW1haXMgw6AgbCdvdXZyaXIgbmkgw6AgeSDDqWNyaXJlLioqIElsIHkgZW4gYSBkZXV4IDoKCi0gKipgQmFiZWwvQ0xBVURFLm1kYCoqIGNvbnRpZW50IGxlcyByw6hnbGVzIGRlIEJhYmVsLiAqKkNMQVVERSoqIGxlIHLDqWRpZ2UgYXByw6hzIHZvdXMgYXZvaXIgaW50ZXJyb2fDqSAow6l0YXBlIDUgZGUgbGEgcGFydGllIDMpIDsgc29uIG1vZMOobGUgZXN0IGVuIDYuMi4KLSAqKkxlIGBDTEFVREUubWRgIGRlIHZvdHJlIGRvc3NpZXIgcmFjaW5lKiogcmVzdGUgbGUgdsO0dHJlLiBDbGF1ZGUgdm91cyBwcm9wb3NlIGQneSBham91dGVyIHF1ZWxxdWVzIGxpZ25lcywgcG91ciBzYXZvaXIgb8O5IHRyb3V2ZXIgbGVzIHLDqGdsZXMgZGUgQmFiZWwgcXVhbmQgdm91cyBsJ2FwcGVsZXouCgpMZXMgcsOoZ2xlcyBzJ2VucmljaGlzc2VudCBhdmVjIGwndXNhZ2UgOiBxdWFuZCAqKlZPVVMqKiBjb3JyaWdleiBDbGF1ZGUgb3UgZXhwcmltZXogdW5lIHByw6lmw6lyZW5jZSwgZGVtYW5kZXotbHVpIGQnZW4gZmFpcmUgdW5lIHLDqGdsZSwgZXQgYydlc3QgbHVpIHF1aSBsJ2luc2NyaXQuCgojIDMuIEluc3RhbGxhdGlvbiwgcGFzIMOgIHBhcwoKU3VpdmV6IGxlcyBzZXB0IMOpdGFwZXMgZGFucyBsJ29yZHJlLiBOZSBwYXNzZXogw6AgbGEgc3VpdmFudGUgcXVlIGxvcnNxdWUgbGEgcHLDqWPDqWRlbnRlIGVzdCBmaW5pZS4KCioqSWwgZmF1dCA6KiogbCdhcHBsaWNhdGlvbiBDbGF1ZGUsIGF2ZWMgdW4gYWJvbm5lbWVudCBxdWkgY29tcHJlbmQgQ2xhdWRlIENvZGUsIHVuIE1hYyBhdmVjIDUgR28gbGlicmVzIGV0IGludGVybmV0LiAoU291cyBXaW5kb3dzIG91IExpbnV4IGxhIGTDqW1hcmNoZSBlc3QgbGEgbcOqbWUsIENsYXVkZSBhZGFwdGVyYSBsZXMgY29tbWFuZGVzLCBtYWlzIGVsbGUgbidhIHBhcyDDqXTDqSBlc3NhecOpZS4pCgp8IMOJdGFwZSB8IE/DuSB8IENlIHF1ZSB2b3VzIGZhaXRlcyB8IMOAIGxhIGZpbiwgdm91cyBhdmV6IHwKfC0tLXwtLS18LS0tfC0tLXwKfCAxIHwgRmluZGVyIHwgY3LDqWVyIGxlcyBkb3NzaWVycyB8IGBCYWJlbC9zb3VyY2VzL21vaWAgZXQgYGF1dHJlc2AsIHZpZGVzIHwKfCAyIHwgRmluZGVyIHwgY29waWVyIHZvcyBkb2N1bWVudHMgfCB0b3V0IHZvdHJlIGZvbmRzIGRhbnMgYEJhYmVsL3NvdXJjZXMvYCB8CnwgMyB8IEZpbmRlciB8IGNvcGllciBjZSBndWlkZSB8IGxlIGd1aWRlIGRhbnMgYEJhYmVsYCB8CnwgNCB8IENsYXVkZSB8IGVudm95ZXIgbGUgbWVzc2FnZSAxIHwgbGVzIG91dGlscyBpbnN0YWxsw6lzIHwKfCA1IHwgQ2xhdWRlIHwgZW52b3llciBsZSBtZXNzYWdlIDIgfCBsZXMgcsOoZ2xlcyBkZSBCYWJlbCB8CnwgNiB8IENsYXVkZSB8IGVudm95ZXIgbGUgbWVzc2FnZSAzIHwgdG91dCBsZSBmb25kcyBpbnRlcnJvZ2VhYmxlIHwKfCA3IHwgQ2xhdWRlIHwgZW52b3llciBsZSBtZXNzYWdlIDQgfCBsZXMgZmljaGVzIHwKCiMjIMOJdGFwZSAxIOKAlCBjcsOpZXIgbGVzIGRvc3NpZXJzIChGaW5kZXIpCgpEYW5zIHZvdHJlIGRvc3NpZXIgcmFjaW5lIChjZWx1aSBvw7kgQ2xhdWRlIHRyYXZhaWxsZSBkw6lqw6ApLCBjcsOpZXIgdW4gZG9zc2llciBub21tw6kgZXhhY3RlbWVudCBgQmFiZWxgLCBkZWRhbnMgdW4gZG9zc2llciBgc291cmNlc2AsIGV0IGRlZGFucyBkZXV4IGRvc3NpZXJzIDogYG1vaWAgZXQgYGF1dHJlc2AuCgpTaSB2b3VzIG4nYXZleiBwYXMgZW5jb3JlIGRlIGRvc3NpZXIgcmFjaW5lIGRhbnMgQ2xhdWRlLCBjcsOpZXotZW4gdW4sIHBhciBleGVtcGxlIGRhbnMgRG9jdW1lbnRzLCBwdWlzIGNyw6lleiBgQmFiZWxgIGRlZGFucy4KClNpIHZvdXMgbGUgc291aGFpdGV6LCBham91dGV6IGRlcyBzb3VzLWRvc3NpZXJzIHBvdXIgY2xhc3Nlci4gQydlc3QgZmFjdWx0YXRpZiA6IHZvdXMgcG91dmV6IGF1c3NpIG4nZW4gY3LDqWVyIGF1Y3VuLCBvdSBnYXJkZXIgdm9zIHByb3ByZXMgZG9zc2llcnMgZXQgbGVzIGNvcGllciB0ZWxzIHF1ZWxzIMOgIGwnw6l0YXBlIDIuCgpgYGAKQmFiZWwvc291cmNlcwrilJzilIDilIAgbW9pCuKUgiAgIOKUnOKUgOKUgCBwdWJsaWNhdGlvbnMK4pSCICAg4pSc4pSA4pSAIHRyYWR1Y3Rpb25zCuKUgiAgIOKUnOKUgOKUgCBub3RlcwrilIIgICDilJzilIDilIAgY291cnMK4pSCICAg4pSU4pSA4pSAIHByb2pldHMK4pSU4pSA4pSAIGF1dHJlcwogICAg4pSc4pSA4pSAIHRleHRlcwogICAg4pSc4pSA4pSAIGltYWdlcwogICAg4pSU4pSA4pSAIGF1ZGlvdmlzdWVsCmBgYAoKIyMgw4l0YXBlIDIg4oCUIGNvcGllciB2b3MgZG9jdW1lbnRzIChGaW5kZXIpCgpDb3BpZXIgKHRvdWNoZSBPcHRpb24gZW5mb25jw6llIGVuIGxlcyBnbGlzc2FudCkgdG91cyB2b3MgZG9jdW1lbnRzIGRhbnMgYEJhYmVsL3NvdXJjZXMvbW9pYCBldCBgQmFiZWwvc291cmNlcy9hdXRyZXNgLCBjb21tZSBleHBsaXF1w6kgZGFucyBsYSBwYXJ0aWUgMi4gU2V1bCBjZSBxdWkgZXN0IGNvcGnDqSBsw6AgZW50cmUgZGFucyBCYWJlbC4KCiMjIMOJdGFwZSAzIOKAlCBjb3BpZXIgY2UgZ3VpZGUgKEZpbmRlcikKCkNvcGllciBsZSBmaWNoaWVyIGBndWlkZV9CYWJlbC5tZGAgZGFucyBgQmFiZWxgLCDDoCBjw7R0w6kgZHUgZG9zc2llciBgc291cmNlc2AsIGV0ICoqbCd5IGxhaXNzZXIqKiA6IENsYXVkZSB5IHJldmllbnQgZW4gY2FzIGRlIGRvdXRlLgoKYGBgCkJhYmVsCuKUnOKUgOKUgCBndWlkZV9CYWJlbC5tZArilJTilIDilIAgc291cmNlcwogICAg4pSc4pSA4pSAIG1vaSAgICAgICAgKHZvcyBkb2N1bWVudHMpCiAgICDilJTilIDilIAgYXV0cmVzICAgICAobGVzIGRvY3VtZW50cyBkZXMgYXV0cmVzKQpgYGAKCiMjIMOJdGFwZSA0IOKAlCBpbnN0YWxsZXIgbGVzIG91dGlscwoKRGFucyBsJ29uZ2xldCAqKkNvZGUqKiwgZW52b3llciBsZSBtZXNzYWdlIDEuIENsYXVkZSBpbnN0YWxsZSBsZXMgb3V0aWxzLCBjcsOpZSBsZXMgYXV0cmVzIGRvc3NpZXJzIGV0IGxlcyBwcm9ncmFtbWVzLCBwdWlzIHbDqXJpZmllLiBMaXNleiBjaGFxdWUgZGVtYW5kZSBhdmFudCBkZSBsJ2FjY2VwdGVyLiBTaSBsZSBNYWMgZGVtYW5kZSB2b3RyZSBtb3QgZGUgcGFzc2UsIHZvdXMgc2V1bCBsZSB0YXBlei4KCioqTWVzc2FnZSAxKioKCmBgYApMaXMgZW4gZW50aWVyIGxlIGZpY2hpZXIgQmFiZWwvZ3VpZGVfQmFiZWwubWQsIHB1aXMgY29uc3RydWlzIEJhYmVsIGNvbW1lCmxlIGTDqWNyaXQgc2EgcGFydGllIDYuIEZhaXMgdG91dCB0b2ktbcOqbWUuIEF2YW50IGNoYXF1ZSBpbnN0YWxsYXRpb24gb3UKdMOpbMOpY2hhcmdlbWVudCwgZGlzLW1vaSBlbiB1bmUgcGhyYXNlIGNlIHF1ZSBjJ2VzdCBldCBhdHRlbmRzIG1vbiBhY2NvcmQuCk5lIGTDqXBsYWNlLCBuZSBtb2RpZmllIGV0IG5lIHJlbm9tbWUgcmllbiBlbiBkZWhvcnMgZGUgQmFiZWwuIFByb3Bvc2UtbW9pCmxlcyBsaWduZXMgw6AgYWpvdXRlciDDoCBtb24gQ0xBVURFLm1kIGV0IGF0dGVuZHMgbW9uIGFjY29yZC4gVGVybWluZSBlbgp2w6lyaWZpYW50IHF1ZSB0b3V0IGZvbmN0aW9ubmUuCmBgYAoKIyMgw4l0YXBlIDUg4oCUIGZhaXJlIGNvbm5haXNzYW5jZQoKRW52b3llciBsZSBtZXNzYWdlIDIgZXQgcsOpcG9uZHJlIGF1eCBxdWVzdGlvbnMuIENsYXVkZSDDqWNyaXQgbGVzIHLDqGdsZXMgZGUgQmFiZWwuCgoqKk1lc3NhZ2UgMioqCgpgYGAKYmFiZWw6IHBvc2UtbW9pLCB1bmUgcGFyIHVuZSwgbGVzIHF1ZXN0aW9ucyBkb250IHR1IGFzIGJlc29pbiBwb3VyIMOpY3JpcmUKbGVzIHLDqGdsZXMgZGUgQmFiZWwgOiBxdWkgamUgc3VpcywgbWVzIGxhbmd1ZXMsIG1lcyBwcm9qZXRzLCBtZXMgY2hhbXBzCmRlIHJlY2hlcmNoZSwgbWEgbWFuacOocmUgZGUgdHJhdmFpbGxlci4gUHVpcyDDqWNyaXMgQmFiZWwvQ0xBVURFLm1kIGV0Cm1vbnRyZS1sZS1tb2kuCmBgYAoKIyMgw4l0YXBlIDYg4oCUIHJlbmRyZSBsZSBmb25kcyBpbnRlcnJvZ2VhYmxlCgpFbnZveWVyIGxlIG1lc3NhZ2UgMy4gTGEgcHJlbWnDqHJlIGZvaXMgcGV1dCBkdXJlciBsb25ndGVtcHMgOiBsYWlzc2V6IGwnb3JkaW5hdGV1ciBhbGx1bcOpLgoKKipNZXNzYWdlIDMqKgoKYGBgCmJhYmVsOiBpbnZlbnRvcmllIEJhYmVsL3NvdXJjZXMvLiBEaXMtbW9pIGNlIHF1J2lsIHkgYSwgY2UgcXVpIHBvc2UKcHJvYmzDqG1lIChzY2FucywgZm9ybWF0cywgZG91YmxvbnMpLiBQdWlzIGNvbnZlcnRpcyB0b3V0IGVuIHRleHRlIGV0CmNvbnN0cnVpcyBsJ2luZGV4LiBOZSBmYWlzIHBhcyBlbmNvcmUgZGUgZmljaGVzLgpgYGAKCiMjIMOJdGFwZSA3IOKAlCBmYWlyZSBsZXMgZmljaGVzCgpFbnZveWVyIGxlIG1lc3NhZ2UgNC4gUmVsaXNleiBkZSBwcsOocyBsZXMgY2lucSBwcmVtacOocmVzIGZpY2hlcywgY2FyIGxldXIgcXVhbGl0w6kgZml4ZSBjZWxsZSBkZXMgc3VpdmFudGVzLiBDbGF1ZGUgZmFpdCBlbnN1aXRlIHRvdXRlcyBsZXMgYXV0cmVzLgoKKipNZXNzYWdlIDQqKgoKYGBgCmJhYmVsOiBmYWlzIGQnYWJvcmQgbGVzIGZpY2hlcyBkZSBjaW5xIGRvY3VtZW50cyB2YXJpw6lzIGV0IG1vbnRyZS1sZXMtbW9pLCBwb3VyCnF1ZSBqZSBjb3JyaWdlIGxlIHN0eWxlLiBQdWlzIGZhaXMgbGVzIGZpY2hlcyBkZSB0b3VzIGxlcyBhdXRyZXMsIHNhbnMKbWUgZGVtYW5kZXIgZGUgbGVzIGNob2lzaXIuIFRpZW5zIGxhIGxpc3RlIGRlIGNlIHF1aSByZXN0ZSwgcG91ciBwb3V2b2lyCnJlcHJlbmRyZSBhcHLDqHMgdW5lIGludGVycnVwdGlvbi4KYGBgCgpMJ2luc3RhbGxhdGlvbiBlc3QgdGVybWluw6llLgoKIyA0LiBBdSBxdW90aWRpZW4KCioqVW4gbm91dmVhdSBkb2N1bWVudCoqIHNlIGNvcGllIGRpcmVjdGVtZW50IGRhbnMgYEJhYmVsL3NvdXJjZXMvbW9pYCBvdSBgQmFiZWwvc291cmNlcy9hdXRyZXNgLCBwdWlzIHZvdXMgZGl0ZXMgYGJhYmVsOiBtZXRzIMOgIGpvdXJgLiBDbGF1ZGUgcmVww6hyZSBjZSBxdWkgZXN0IG5vdXZlYXUsIGVuIGV4dHJhaXQgbGUgdGV4dGUsIMOpY3JpdCBsZXMgZmljaGVzIGV0IG1ldCBsJ2luZGV4IMOgIGpvdXIuIElsIG5lIHN1cnZlaWxsZSBwYXMgbGUgZG9zc2llciBkZSBsdWktbcOqbWUgOiBpbCByZWdhcmRlIHF1YW5kIHZvdXMgbGUgbHVpIGRlbWFuZGV6LgoKU2F1dmVnYXJkZXogdm90cmUgZG9zc2llciByYWNpbmUgKFRpbWUgTWFjaGluZSBzdWZmaXQpIDogYXZlYyBsZSB0ZW1wcywgbGUgd2lraSBkZXZpZW50IGNlIHF1ZSB2b3VzIGF2ZXogZGUgcGx1cyBwcsOpY2lldXguIMOJdml0ZXogdW4gZG9zc2llciBzeW5jaHJvbmlzw6kgZW4gY29udGludSAoaUNsb3VkLCBEcm9wYm94KSwgcXVpIHBldXQgYWLDrm1lciBsJ2luZGV4LiBGYWN1bHRhdGlmIDogaW5zdGFsbGVyIE9ic2lkaWFuIGV0IG91dnJpciBgQmFiZWxgIGNvbW1lIMKrIGNvZmZyZSDCuywgcG91ciBmZXVpbGxldGVyIGxlIHdpa2kgZXQgdm9pciBzZXMgbGllbnMuCgojIyBMZXMgcXVhdHJlIGZvcm11bGVzCgpUb3V0ZXMgY29tbWVuY2VudCBwYXIgYGJhYmVsOmAuIEMnZXN0IGNlIG1vdCBxdWkgZGl0IMOgIENsYXVkZSBkJ3V0aWxpc2VyIEJhYmVsIDsgc2FucyBsdWksIGlsIHRyYXZhaWxsZSBjb21tZSBkJ2hhYml0dWRlLgoKfCBWb3VzIGRpdGVzIHwgSWwgc2UgcGFzc2UgfAp8LS0tfC0tLXwKfCBgYmFiZWw6IGJvbmpvdXJgIHwgQ2xhdWRlIHJlbGl0IGxlcyByw6hnbGVzIGRlIEJhYmVsIGV0IGRpdCBvw7kgZW4gZXN0IGxlIHRyYXZhaWwgfAp8IGBiYWJlbDogbWV0cyDDoCBqb3VyYCB8IGxlcyBub3V2ZWF1eCBkb2N1bWVudHMgZGUgYHNvdXJjZXMvYCBzb250IHJlcMOpcsOpcywgaW5kZXjDqXMsIGZpY2jDqXMgfAp8IGBiYWJlbDog4oCmYCB8IHLDqXBvbnNlIHRpcsOpZSBkZSBCYWJlbCwgYXZlYyBsZXMgZmljaGVzIHV0aWxpc8OpZXMgfAp8IGBiYWJlbDogY2lhb2AgfCBjb21wdGUgcmVuZHUsIG1pc2Ugw6Agam91ciwgcG9pbnRzIGVuIHN1c3BlbnMgfAoKIyMgRXhlbXBsZXMgZGUgZGVtYW5kZXMKClZvdXMgcGFybGV6IG5vcm1hbGVtZW50LCBhcHLDqHMgbGUgbW90IGBiYWJlbDpgLiBDbGF1ZGUgY2hvaXNpdCBsZXMgb3V0aWxzLiBMZXMgZXhlbXBsZXMgcXVpIHN1aXZlbnQgY29tYmluZW50IGxlIHNlbnMgKGwnaW5kZXgpIGV0IGxhIHN0cnVjdHVyZSAobGVzIGZpY2hlcyBldCBsZXVycyBsaWVucykuCgoqKlJldHJvdXZlcioqCgotIMKrIGJhYmVsOiBvw7kgYWktamUgZMOpasOgIMOpY3JpdCBzdXIgbGEgbGVudGV1ciBkdSBnZXN0ZSwgbcOqbWUgc2FucyBlbXBsb3llciBsZSBtb3QgPyDCuwotIMKrIGJhYmVsOiBRdWVscyB0ZXh0ZXMsIHRvdXRlcyBsYW5ndWVzIGNvbmZvbmR1ZXMsIHBhcmxlbnQgZCd1bmUgYXR0ZW50aW9uIHNhbnMgb2JqZXQgPyDCuwotIMKrIGJhYmVsOiBKJ2FpIGx1IHVuZSBwYWdlIHN1ciB1biBqYXJkaW5pZXIgcXVpIG4naW50ZXJ2aWVudCBwYXMuIFJldHJvdXZlLWxhLiDCuwoKKirDiWNyaXJlIHVuIGxpdnJlIG91IHVuIGFydGljbGUqKgoKLSDCqyBiYWJlbDogRmFpcyBsJ8OpdGF0IGRlIGNlIHF1ZSBCYWJlbCBjb250aWVudCBzdXIgbCfDqWNvbG9naWUgZGUgbCdhdHRlbnRpb24sIGVuIHPDqXBhcmFudCBtZXMgdGjDqHNlcyBkZSBjZWxsZXMgZGVzIGF1dHJlcy4gwrsKLSDCqyBiYWJlbDogVm9pY2kgbW9uIHBhcmFncmFwaGUuIFF1aSwgZGFucyBtZXMgc291cmNlcywgZGlyYWl0IGxlIGNvbnRyYWlyZSA/IMK7Ci0gwqsgYmFiZWw6IFF1J2VzdC1jZSBxdWUgaidhaSBwdWJsacOpIGzDoC1kZXNzdXMsIGV0IGVuIHF1b2kgbW9uIHRleHRlIGFjdHVlbCBzJ2VuIMOpY2FydGUtdC1pbCA/IMK7Ci0gwqsgYmFiZWw6IFbDqXJpZmllIGNoYXF1ZSBjaXRhdGlvbiBkZSBjZSBjaGFwaXRyZSBjb250cmUgbGVzIG9yaWdpbmF1eC4gwrsKCioqVHJhZHVpcmUqKgoKLSDCqyBiYWJlbDogQ29tbWVudCBhaS1qZSB0cmFkdWl0IGNlIHRlcm1lIGRhbnMgbWVzIHRyYWR1Y3Rpb25zIHByw6ljw6lkZW50ZXMgPyBEb25uZSBsZXMgcGFzc2FnZXMgZW4gcmVnYXJkLiDCuwotIMKrIGJhYmVsOiBPdXZyZSB1bmUgZmljaGUgY29uY2VwdCBwb3VyIGNlIG1vdCBpbnRyYWR1aXNpYmxlLCBhdmVjIGxlcyBjaG9peCBkZXMgYXV0cmVzIHRyYWR1Y3RldXJzIHByw6lzZW50cyBkYW5zIEJhYmVsIGV0IGxlcyBtaWVucy4gwrsKLSDCqyBiYWJlbDogWSBhLXQtaWwgY2hleiBjZXQgYXV0ZXVyIGQnYXV0cmVzIGVtcGxvaXMgZGUgY2V0dGUgaW1hZ2UgPyDCuwoKKipDcsOpZXIgZXQgZXhwbG9yZXIgZGVzIGNvbmNlcHRzKioKCi0gwqsgYmFiZWw6IFF1ZWxsZXMgaWTDqWVzIGRlIEJhYmVsIHNvbnQgcHJvY2hlcyBzYW5zIMOqdHJlIHJlbGnDqWVzID8gUHJvcG9zZSB0cm9pcyByYXBwcm9jaGVtZW50cywgZXQgZGlzIGNlIHF1aSBsZXMgc8OpcGFyZS4gwrsKLSDCqyBiYWJlbDogQ2UgcXVlIGonYXBwZWxsZSBpY2kgImRpc3BvbmliaWxpdMOpIiA6IGVzdC1jZSB1biBjb25jZXB0IGTDqWrDoCBub21tw6kgYWlsbGV1cnMgPyDCuwotIMKrIGJhYmVsOiBNZXRzIGNldHRlIGludHVpdGlvbiDDoCBsJ8OpcHJldXZlIDogYXJndW1lbnRzIHBvdXIsIG9iamVjdGlvbnMsIGNlIHF1J2lsIGZhdWRyYWl0IGxpcmUuIMK7CgoqKkltYWdpbmVyIGRlcyBhY3Rpb25zIGFydGlzdGlxdWVzKioKCi0gwqsgYmFiZWw6IERhbnMgbGVzIGFyY2hpdmVzIGQnaW1hZ2VzLCB0cm91dmUgZGVzIGdlc3RlcyBkZSBjdWVpbGxldHRlLiBSYXBwcm9jaGUtbGVzIGRlcyB0ZXh0ZXMgc3VyIGwnYXR0ZW50aW9uLiDCuwotIMKrIGJhYmVsOiBRdWVscyBhcnRpc3RlcyBkZSBtZXMgZmljaGVzIG9udCB0cmF2YWlsbMOpIGF2ZWMgbGUgcHVibGljIGNvbW1lIG1hdMOpcmlhdSA/IFF1J2VzdC1jZSBxdSdhdWN1biBuJ2EgdGVudMOpID8gwrsKLSDCqyBiYWJlbDogQ29uc3RydWlzIHVuIGF0bGFzIDogZG91emUgZG9jdW1lbnRzLCBpbWFnZXMgZXQgdGV4dGVzLCBldCBsJ29yZHJlIHF1aSBmYWl0IGFwcGFyYcOudHJlIHVuIHByb2Jsw6htZS4gwrsKCioqRW5zZWlnbmVyKioKCi0gwqsgYmFiZWw6IFByw6lwYXJlIHVuZSBzw6lhbmNlIGRlIGRldXggaGV1cmVzIHN1ciBjZSBjb25jZXB0IDogdW4gZG9jdW1lbnQgw6AgcmVnYXJkZXIsIHVuIHRleHRlIGNvdXJ0IMOgIGxpcmUsIHVuIGV4ZXJjaWNlLiDCuwotIMKrIGJhYmVsOiBRdWVsbGVzIGZpY2hlcyBmb3JtZW50IHVuIHBhcmNvdXJzIHBvdXIgcXVlbHF1J3VuIHF1aSBkw6ljb3V2cmUgY2UgY2hhbXAgPyBQcm9wb3NlIHVuIG9yZHJlIGRlIGxlY3R1cmUuIMK7CgoqKkNoZXJjaGVyIGRlIG5vdXZlbGxlcyByw6lmw6lyZW5jZXMqKgoKLSDCqyBiYWJlbDogVHJvdXZlIGNlIHF1aSBleGlzdGUgZW4gYWNjw6hzIGxpYnJlIHN1ciBjZSBzdWpldCBkZXB1aXMgY2lucSBhbnMsIGV0IGRpcy1tb2kgY2UgcXVpIGFqb3V0ZSDDoCBjZSBxdWUgaidhaS4gwrsKLSDCqyBiYWJlbDogQ2UgbGl2cmUgY2l0ZSB1biBhcnRpY2xlIHF1ZSBqZSBuJ2FpIHBhcy4gQ2hlcmNoZS1sZS4gwrsKCioqRW50cmV0ZW5pcioqCgotIMKrIGJhYmVsOiBRdSdlc3QtY2UgcXVpIG1hbnF1ZSDDoCBCYWJlbCBzdXIgY2Ugc3VqZXQgPyBBam91dGUgw6AgYGFfdHJvdXZlci5tZGAuIMK7Ci0gwqsgYmFiZWw6IENoZXJjaGUgbGVzIGNvbnRyYWRpY3Rpb25zIGVudHJlIGxlcyBmaWNoZXMgc3VyIGNlIHRow6htZS4gwrsKLSDCqyBiYWJlbDogUXVlbGxlcyBmaWNoZXMgcmVwb3NlbnQgc2V1bGVtZW50IHN1ciB1biByw6lzdW3DqSBvdSB1biBjb21tZW50YWlyZSA/IMK7Ci0gwqsgYmFiZWw6IERlcHVpcyB1biBtb2lzLCBxdSdhdm9ucy1ub3VzIGFqb3V0w6ksIGV0IHF1J2VzdC1jZSBxdWUgY2VsYSBjaGFuZ2Ugw6AgbWVzIHRow6hzZXMgPyDCuwoKQ2VzIGV4ZW1wbGVzIG5lIGJvcm5lbnQgcmllbi4gQmFiZWwgc2VydCBhdXNzaSDDoCBwcsOpcGFyZXIgdW5lIGV4cG9zaXRpb24sIHVuIGRvc3NpZXIgZGUgY2FuZGlkYXR1cmUsIHVuZSBjb25mw6lyZW5jZSwgdW5lIGNvcnJlc3BvbmRhbmNlLgoKIyA1LiBGYWN1bHRhdGlmIDogbGUgZG9zc2llciBkZSB0cmF2YWlsIGNvbGxhYm9yYXRpZgoKKlZvdXMgcG91dmV6IGlnbm9yZXIgY2V0dGUgcGFydGllLiBCYWJlbCB0ZWwgcXVlIGTDqWNyaXQganVzcXUnaWNpIGVzdCBjb21wbGV0IHNhbnMgZWxsZSA6IG9uIHkgZMOpcG9zZSBkZXMgZG9jdW1lbnRzLCBvbiBsZXMgaW50ZXJyb2dlLCBvbiBjb25zdHJ1aXQgbGUgd2lraS4qCgpWb3VzIHBvdXZleiBhdXNzaSAqKsOpY3JpcmUgYXZlYyBDbGF1ZGUqKi4gVW4gZG9zc2llciBgQmFiZWwvdHJhdmF1eC9gIHNlcnQgYWxvcnMgZCdlc3BhY2UgcGFydGFnw6kgOiAqKlZPVVMqKiBldCAqKkNMQVVERSoqIHkgw6ljcml2ZXouIGBzb3VyY2VzL2AgY29udGllbnQgY2UgcXVpIGVzdCBmYWl0IGV0IHF1ZSBwZXJzb25uZSBuZSBtb2RpZmllIDsgYHRyYXZhdXgvYCBjb250aWVudCBjZSBxdWkgZXN0IGVuIHRyYWluIGRlIHNlIGZhaXJlLgoKYGBgCkJhYmVsL3RyYXZhdXgvCuKUlOKUgOKUgCA8cHJvamV0Pi8gICAgICAgICAgICAgIHVuIGRvc3NpZXIgcGFyIHByb2pldAogICAg4pSc4pSA4pSAIHJlZ2xlc19kZV9zdHlsZS5tZAogICAg4pSU4pSA4pSAIGFyY2hpdmUvICAgICAgICAgICBsZXMgdmVyc2lvbnMgcHLDqWPDqWRlbnRlcwpgYGAKClZvdXMgY2hvaXNpc3NleiBsYSBwYXJ0IGxhaXNzw6llIMOgIENsYXVkZSwgcHJvamV0IHBhciBwcm9qZXQgOiByZWxpcmUgZXQgdsOpcmlmaWVyIHNldWxlbWVudCwgcHJvcG9zZXIgdW4gcGxhbiBvdSB1bmUgdmFyaWFudGUsIG91IMOpY3JpcmUgdnJhaW1lbnQgw6AgZGV1eC4KCioqVW4gZXhlbXBsZSwgcGFybWkgZCdhdXRyZXMgOiB1biBsaXZyZSDDoCBkZXV4IHZvaXguKioKCjEuIFZvdXMgZGlzY3V0ZXogZHUgY2hhcGl0cmUgOiBjZSBxdSdpbCBkb2l0IGRpcmUsIGF2ZWMgcXVlbHMgbWF0w6lyaWF1eCBkZSBCYWJlbC4KMi4gTCd1biBkZSB2b3VzIMOpY3JpdCB1biBwcmVtaWVyIGpldCwgdm91cyBvdSBDbGF1ZGUuCjMuIFZvdXMgYW5ub3RleiBkYW5zIFdvcmQsIGF2ZWMgbGUgc3VpdmkgZGVzIG1vZGlmaWNhdGlvbnMgZXQgZGVzIGNvbW1lbnRhaXJlcy4KNC4gQ2xhdWRlIGFjY2VwdGUgdm9zIGNvcnJlY3Rpb25zLCByw6lwb25kIMOgIHZvcyBjb21tZW50YWlyZXMsIGV0IHByb3Bvc2Ugc2VzIGNoYW5nZW1lbnRzIGRlIGxhIG3Dqm1lIGZhw6dvbi4KNS4gRXQgYWluc2kgZGUgc3VpdGUsIGp1c3F1J8OgIGNlIHF1ZSBsZSBjaGFwaXRyZSB0aWVubmUuIENoYXF1ZSB2ZXJzaW9uIGVzdCBjb25zZXJ2w6llLgoKRGUgdm9zIGNvcnJlY3Rpb25zLCBDbGF1ZGUgdGlyZSBkZXMgKipyw6hnbGVzIGRlIHN0eWxlKiogcXUnaWwgcmVsaXQgYXZhbnQgZCfDqWNyaXJlLiBMZXMgaWTDqWVzIG7DqWVzIGVuIHJvdXRlIGRldmllbm5lbnQgZGVzIGZpY2hlcyBkdSB3aWtpLCBtYXJxdcOpZXMgYGNvbGxhYm9yYXRpdmVgLiBMZSBtw6ptZSBkb3NzaWVyIGNvbnZpZW50IMOgIHVuZSB0cmFkdWN0aW9uLCB1biBjb3VycyBvdSBsZSBkb3NzaWVyIGQndW5lIGV4cG9zaXRpb24uCgoqKlBvdXIgbCdhY3RpdmVyLCBlbnZveWV6IMOgIENsYXVkZSA6KioKCmBgYApiYWJlbDogamUgdmV1eCB0cmF2YWlsbGVyIGF2ZWMgdG9pIHN1ciB1biBwcm9qZXQgOiBbdGl0cmUsIGVuIGRldXgKcGhyYXNlc10uIENyw6llIGxlIGRvc3NpZXIgQmFiZWwvdHJhdmF1eC8gcG91ciBjZSBwcm9qZXQgZXQgYWpvdXRlIMOgCkJhYmVsL0NMQVVERS5tZCBsZXMgcsOoZ2xlcyBkdSB0cmF2YWlsIGNvbGxhYm9yYXRpZiBkw6ljcml0ZXMgZGFucyBsYQpwYXJ0aWUgNSBkdSBndWlkZS4gUHVpcyBkZW1hbmRlLW1vaSBjb21tZW50IG5vdXMgbm91cyByw6lwYXJ0aXNzb25zCmwnw6ljcml0dXJlLgpgYGAKCioqTGVzIHLDqGdsZXMgcXVlIENsYXVkZSBham91dGUgYWxvcnMgw6AgYEJhYmVsL0NMQVVERS5tZGAgOioqCgotIE4nw6ljcmlyZSBkYW5zIHVuIHRleHRlIHF1ZSBzdXIgb3JkcmUgZXhwbGljaXRlLiBVbmUgcXVlc3Rpb24gb3UgdW4gY29tbWVudGFpcmUgbidlc3QgcGFzIHVuIGFjY29yZC4KLSBBdmFudCBkZSByw6lnw6luw6lyZXIgdW4gZG9jdW1lbnQgZMOpasOgIHJlbWlzLCByZXByZW5kcmUgbGVzIGNoYW5nZW1lbnRzIGRlIGwnYXV0ZXVyIDsgc2kgbGUgZmljaGllciBlc3Qgb3V2ZXJ0LCBkZW1hbmRlciBkZSBsJ2VucmVnaXN0cmVyIGV0IGRlIGxlIGZlcm1lci4KLSBSw6l2aXNlciBlbiBtb2RlIHN1aXZpIDsgYXJjaGl2ZXIgY2hhcXVlIHZlcnNpb24gOyBgYXJjaGl2ZS9gIG4nZXN0IHBhcyBpbmRleMOpLgotIEFwcsOocyBjaGFxdWUgcmV0b3VyLCBub3RlciBsZXMgcsOoZ2xlcyBkZSBzdHlsZSBxdWkgcydlbiBkw6lnYWdlbnQuCgojIDYuIENhaGllciBkZXMgY2hhcmdlcyDigJQgcG91ciBDbGF1ZGUKCipUb3V0IGNlIHF1aSBzdWl0IHMnYWRyZXNzZSDDoCBDbGF1ZGUuIFZvdXMgbidhdmV6IHJpZW4gw6AgeSBmYWlyZS4qCgojIyA2LjEgSW5zdGFsbGF0aW9uCgoqKlRvdXRlcyBsZXMgY29tbWFuZGVzIHNlIGxhbmNlbnQgZGVwdWlzIGxlIGRvc3NpZXIgcmFjaW5lKiosIGV0IGTDqXNpZ25lbnQgQmFiZWwgcGFyIGBCYWJlbC/igKZgLiBSaWVuLCBlbiBkZWhvcnMgZGUgYEJhYmVsYCwgbmUgZG9pdCDDqnRyZSBjcsOpw6ksIG1vZGlmacOpIG91IGTDqXBsYWPDqSwgw6AgbGEgc2V1bGUgZXhjZXB0aW9uIGRlcyBsaWduZXMgYWpvdXTDqWVzIGF1IGBDTEFVREUubWRgIGRlIGxhIHJhY2luZSBhcHLDqHMgYWNjb3JkLgoKMS4gT3V0aWxzIGRlIGJhc2UuIFbDqXJpZmllciBIb21lYnJldyAoc2lub24gZ3VpZGVyIHNvbiBpbnN0YWxsYXRpb24gZGVwdWlzIGJyZXcuc2ggOyBpbCBkZW1hbmRlIGxlIG1vdCBkZSBwYXNzZSwgcXVlIHNldWxlIGxhIHBlcnNvbm5lIHRhcGUpLCBwdWlzIDoKCmBgYGJhc2gKYnJldyBpbnN0YWxsIHB5dGhvbkAzLjEyIHBvcHBsZXIgcGFuZG9jCmBgYAoKMi4gRW52aXJvbm5lbWVudCBQeXRob24gZGUgQmFiZWwgOgoKYGBgYmFzaApweXRob24zLjEyIC1tIHZlbnYgQmFiZWwvLnZlbnYKYGBgCgpgYGBiYXNoCkJhYmVsLy52ZW52L2Jpbi9waXAgaW5zdGFsbCBjaHJvbWFkYj09MS41Ljkgc2VudGVuY2UtdHJhbnNmb3JtZXJzPT01LjYuMCBweXlhbWwKYGBgCgpDZXMgbnVtw6lyb3MgZGUgdmVyc2lvbiBzb250IGNldXggcXVpIG9udCDDqXTDqSBlc3NhecOpcy4gTidlbiBjaGFuZ2VyIHF1J2VuIHJlbGFuw6dhbnQgYGVwcm91dmVyLnB5YC4KCjMuIEFyYm9yZXNjZW5jZSAoY2UgcXVlIGxhIHBlcnNvbm5lIGEgbWlzIGRhbnMgYEJhYmVsL3NvdXJjZXMvYCBuZSBib3VnZSBwYXMpIDoKCmBgYGJhc2gKbWtkaXIgLXAgQmFiZWwvc291cmNlcy97bW9pLGF1dHJlc30gQmFiZWwve3RleHRlcyxvdXRpbHMsam91cm5hbH0gQmFiZWwvd2lraS97c291cmNlcyxjb25jZXB0cyxlbnRpdGllc30KYGBgCgo0LiDDiWNyaXJlIGRhbnMgYEJhYmVsL291dGlscy9gIGxlcyBzaXggcHJvZ3JhbW1lcyBkZSBsYSBzZWN0aW9uIDYuOCwgw6AgbCdpZGVudGlxdWUuCjUuIENyw6llciBgQmFiZWwvQ0xBVURFLm1kYCAobW9kw6hsZSA2LjIpLCBgQmFiZWwvd2lraS9sb2cubWRgICh1biB0aXRyZSksIGBCYWJlbC9hX3Ryb3V2ZXIubWRgICh1biB0aXRyZSkuCjYuIFByb3Bvc2VyIGQnYWpvdXRlciBhdSBgQ0xBVURFLm1kYCBkZSBsYSByYWNpbmUgKGxlIGNyw6llciBzJ2lsIG4nZXhpc3RlIHBhcykgbGVzIGxpZ25lcyBjaS1kZXNzb3VzLCBldCBhdHRlbmRyZSBsJ2FjY29yZCA6CgpgYGBtYXJrZG93bgojIyBCYWJlbCAod2lraSBkZSBjb25uYWlzc2FuY2UpClBvdXIgdG91dCBtZXNzYWdlIGNvbW1lbsOnYW50IHBhciDCqyBiYWJlbDogwrssIGxpcmUgQmFiZWwvQ0xBVURFLm1kIGV0IGxlIHN1aXZyZS4KYGBgCgo3LiBWw6lyaWZpZXIgOiBjcsOpZXIgdW5lIGNvdXJ0ZSBub3RlIGQnZXNzYWkgZGFucyBgQmFiZWwvc291cmNlcy9tb2lgLCBsYW5jZXIgbGVzIHByb2dyYW1tZXMgYGV4dHJhaXJlLnB5YCwgYGluZGV4ZXIucHlgLCBgY2hlcmNoZXIucHlgLCBgY29udHJvbGVyLnB5YCwgcHVpcyBzdXBwcmltZXIgbGEgbm90ZSBkJ2Vzc2FpIGV0IHLDqWluZGV4ZXIuIExhIHByZW1pw6hyZSBpbmRleGF0aW9uIHTDqWzDqWNoYXJnZSBsZSBtb2TDqGxlIChlbnZpcm9uIDUwMCBNbykgOiBkZW1hbmRlciBsJ2FjY29yZC4KCiMjIDYuMiBNb2TDqGxlIGRlIGBCYWJlbC9DTEFVREUubWRgCgrDgCBjb21wbMOpdGVyIGF2ZWMgbGVzIHLDqXBvbnNlcyBkZSBsYSBwZXJzb25uZSwgcHVpcyDDoCBlbnJpY2hpciDDoCBjaGFxdWUgY29ycmVjdGlvbi4KCmBgYG1hcmtkb3duCiMgQmFiZWwgOiByw6hnbGVzCgojIyBRdWkgamUgc3VpcwpbUmVjaGVyY2hlLCDDqWNyaXR1cmUsIHRyYWR1Y3Rpb24sIGFydCwgcMOpZGFnb2dpZSwgYXV0cmUuIExhbmd1ZXMgZGUgdHJhdmFpbCwKY2hhbXBzIGRlIHJlY2hlcmNoZSwgcHJvamV0cyBlbiBjb3Vycy5dCgojIyBNZXMgZXhpZ2VuY2VzCi0gUsOpcG9uZHMgZW4gZnJhbsOnYWlzLCBzYXVmIGRlbWFuZGUgY29udHJhaXJlLgotIERpc3Rpbmd1ZSB0b3Vqb3VycyBjZSBxdWkgdmllbnQgZGUgQmFiZWwgZGUgY2UgcXVpIHZpZW50IGRlIHRlcyBjb25uYWlzc2FuY2VzCiAgZ8OpbsOpcmFsZXMuCi0gTidpbnZlbnRlIGphbWFpcyB1bmUgcsOpZsOpcmVuY2UsIHVuZSBjaXRhdGlvbiwgdW5lIHBhZ2UuIFNpIHR1IG5lIHNhaXMgcGFzLCBkaXMtbGUuCi0gVG91dGUgY2l0YXRpb24gZXN0IHbDqXJpZmnDqWUgZGFucyBsZSB0ZXh0ZSBvcmlnaW5hbCBhdmFudCBkJ8OqdHJlIGRvbm7DqWUuCi0gTmUgbW9kaWZpZSBqYW1haXMgdW4gdGV4dGUgcXVlIGonw6ljcmlzIHNhbnMgcXVlIGplIGwnYWllIGRlbWFuZMOpLiBVbmUgcXVlc3Rpb24KICBuJ2VzdCBwYXMgdW4gYWNjb3JkLiBQcm9wb3NlLCBwdWlzIGF0dGVuZHMuCi0gTmUgbW9kaWZpZSwgbmUgcmVub21tZSwgbmUgZMOpcGxhY2UgZXQgbmUgc3VwcHJpbWUgYXVjdW4gZmljaGllciBkZQogIEJhYmVsL3NvdXJjZXMvLCBuaSByaWVuIHF1ZSB0dSBuJ2FpZXMgY3LDqcOpLiBBam91dGVyIGVzdCBwZXJtaXMuCi0gRW4gZGVob3JzIGRlIEJhYmVsLCBuZSB0b3VjaGUgw6Agcmllbi4KLSBOZSB0w6lsw6ljaGFyZ2UgcmllbiBldCBuJ2Vudm9pZSByaWVuIMOgIGwnZXh0w6lyaWV1ciBzYW5zIG1vbiBhY2NvcmQuCi0gRmFpcyB0b3V0IHRvaS1tw6ptZSA6IG5lIG1lIGRlbWFuZGUgcGFzIGRlIG5vbW1lciwgY2xhc3NlciBvdSBjb252ZXJ0aXIuCgojIyBDb21tYW5kZXMgKGxhbmPDqWVzIGRlcHVpcyBsZSBkb3NzaWVyIHJhY2luZSkKQmFiZWwvLnZlbnYvYmluL3B5dGhvbiBCYWJlbC9vdXRpbHMvZXh0cmFpcmUucHkKQmFiZWwvLnZlbnYvYmluL3B5dGhvbiBCYWJlbC9vdXRpbHMvaW5kZXhlci5weQpCYWJlbC8udmVudi9iaW4vcHl0aG9uIEJhYmVsL291dGlscy9jb250cm9sZXIucHkKQmFiZWwvLnZlbnYvYmluL3B5dGhvbiBCYWJlbC9vdXRpbHMvY2hlcmNoZXIucHkgInF1ZXN0aW9uIiBbLS1kYW5zIHRleHRlc10KCiMjIEZpY2hlcyA6IHVuZSBwYXIgZG9jdW1lbnQsIHNhbnMgZXhjZXB0aW9uCk5vbSBkdSBmaWNoaWVyIDogYW5uw6llLWF1dGV1ci10aXRyZS1jb3VydC5tZCwgaWRlbnRpcXVlIGF1IGNoYW1wIGlkLgoKRW4tdMOqdGUgw6AgcmVtcGxpciA6Ci0tLQppZDogMTk5OC1ub20tdGl0cmUtY291cnQKa2luZDogcmVmZXJlbmNlCm9yaWdpbjogaW1wb3J0ZWQKdHlwZTogYXJ0aWNsZQp0aXRsZTogIlRpdHJlIGxpc2libGUiCmF1dGhvcnM6IFsiTm9tLCBQcsOpbm9tIl0KeWVhcjogMTk5OApsYW5nOiBlbgp0aGVtZXM6IFthdHRlbnRpb25dICAgICAgICAgICAgIyByw6l1dGlsaXNlciBsZXMgbW90cy1jbMOpcyBleGlzdGFudHMKcHJvamVjdHM6ICAgICAgICAgICAgICAgICAgICAgICMgZmFjdWx0YXRpZiA6IMOgIHF1b2kgbGEgZmljaGUgc2VydAogIG5vbS1kdS1wcm9qZXQ6ICJwb3VycXVvaSIKcmlnaHRzOiAidG91cyBkcm9pdHMgcsOpc2VydsOpcyIKZmlsZXM6IFsic291cmNlcy9hdXRyZXMvbm9tIG9yaWdpbmFsLnBkZiJdICAgICAgICAgICAgIyBsJ29yaWdpbmFsLCDDoCBwYXJ0aXIgZGUgQmFiZWwvCnRleHRzOiBbInRleHRlcy9hdXRyZXMvbm9tIG9yaWdpbmFsLnBkZi50eHQiXSAgICAgICAgICMgbGUgdGV4dGUgaW5kZXjDqSA7IHBvdXIgdW4gLm1kIG91IC50eHQsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgbCdvcmlnaW5hbCBsdWktbcOqbWUKZGF0ZV9hZGRlZDogIjIwMjYtMDEtMTUiCi0tLQoKa2luZCAobmF0dXJlKSBldCBkb3NzaWVyIGRhbnMgQmFiZWwvd2lraS8gOgotIHJlZmVyZW5jZSA6IGRvY3VtZW50IGQnYXV0cnVpIChzb3VyY2VzLykKLSBzb3VyY2UgOiBtYXTDqXJpYXUgw6AgbW9pIG91IGRlIHByZW1pw6hyZSBtYWluIChzb3VyY2VzLykKLSBjb25jZXB0IDogaWTDqWUgYXR0YWNow6llIMOgIHVuIG5vbSA7IHRoZXNpcyA6IGFmZmlybWF0aW9uIGNvbnRlc3RhYmxlIChjb25jZXB0cy8pCi0gZW50aXR5IDogcGVyc29ubmUsIGNvbGxlY3RpZiwgxZN1dnJlLCBsaWV1LCDDqXbDqW5lbWVudCAoZW50aXRpZXMvKQoKb3JpZ2luIChwcm92ZW5hbmNlKSA6Ci0gcmVmZXJlbmNlIDogaW1wb3J0ZWQgKGRvY3VtZW50IGVuIG1haW4pLCBhbmFseXNpcyAod2ViIHNldWwpLCBzZWNvbmRhcnkgKGQnYXByw6hzIHF1aSBsZSBjaXRlKQotIHNvdXJjZSA6IHNlbGYsIHNoYXJlZCwgZXh0ZXJuYWwKLSBjb25jZXB0LCB0aGVzaXMgOiBzZWxmLCBleHRlcm5hbCwgY29sbGFib3JhdGl2ZSAobsOpZSBkdSBkaWFsb2d1ZSkKLSBlbnRpdHkgOiBwYXMgZCdvcmlnaW4KCnR5cGUgKGZvcm1lKSwgbGlzdGVzIGZlcm3DqWVzIDoKLSByZWZlcmVuY2UgOiBhcnRpY2xlLCBib29rLCBjaGFwdGVyLCBkaXNzZXJ0YXRpb24sIGNhdGFsb2d1ZSwgaW50ZXJ2aWV3LCB3ZWJfcGFnZSwKICBhcnR3b3JrLCBpbWFnZV9zZXQsIGZpbG0sIGF1ZGlvLCBvdGhlcgotIHNvdXJjZSA6IHB1YmxpY2F0aW9uLCB0cmFuc2xhdGlvbiwgcmVzZWFyY2hfbm90ZXMsIHRlYWNoaW5nLCBhcnR3b3JrLCBhcnRpc3RpY19wcm9qZWN0LAogIGFyY2hpdmUsIGltYWdlX3NldCwgdHJhbnNjcmlwdCwgY29ycmVzcG9uZGVuY2UsIG90aGVyCi0gZW50aXR5IDogcGVyc29uLCBjb2xsZWN0aXZlLCB3b3JrLCBwbGFjZSwgZXZlbnQsIGluc3RpdHV0aW9uCi0gY29uY2VwdCwgdGhlc2lzIDogcGFzIGRlIHR5cGUKCkNvcnBzIDoKLSBkb2N1bWVudCA6ICMjIFNvdXJjZSAobGllbnMpLCAjIyBBcmd1bWVudCwgIyMgUGFzc2FnZXMgKGNpdGF0aW9ucyBleGFjdGVzLCBwYWdlcyksCiAgIyMgUG9ydMOpZSwgIyMgTGllbnMKLSBjb25jZXB0LCB0aMOoc2UgOiAjIyBEw6lmaW5pdGlvbiwgIyMgRMOpdmVsb3BwZW1lbnQsICMjIFNvdXJjZXMsICMjIFJlbGF0aW9ucywgZXQKICAjIyBSYXBwb3J0IMOgIG1vbiB0cmF2YWlsIHNpIG9yaWdpbjogZXh0ZXJuYWwKLSBlbnRpdMOpIDogcmVww6hyZXMgZGF0w6lzLCDFk3V2cmVzLCBkb2N1bWVudHMgZXQgaW1hZ2VzIGxpw6lzCkxlcyBsaWVucyBzb250IHJlbGF0aWZzLCBldCBsYSBwaHJhc2UgcXVpIGxlcyBwb3J0ZSBkaXQgbGEgcmVsYXRpb24uIFVuZSBkZSBtZXMKdHJhZHVjdGlvbnMgKHNvdXJjZSwgdHlwZSB0cmFuc2xhdGlvbikgZXN0IHJlbGnDqWUgw6AgbGEgZmljaGUgZGUgbCdvcmlnaW5hbC4KCiMjIEltYWdlcywgc29ucywgZmlsbXMKQ2hhcXVlIGltYWdlIG91IHPDqXJpZSByZcOnb2l0IHVuIGZpY2hpZXIgY29tcGFnbm9uIG5vbS5leHQubWQgKGF1dGV1ciwgZGF0ZSwKcHJvdmVuYW5jZSwgZHJvaXRzLCBkZXNjcmlwdGlvbiA7IGludGVycHLDqXRhdGlvbnMgw6AgcGFydCkuIFNvbiBldCBmaWxtIDoKdHJhbnNjcmlwdGlvbiBhdmVjIHJlcMOocmVzIGRlIHRlbXBzLiBMYSBmaWNoZSBjaXRlIGxlIGNvbXBhZ25vbiBkYW5zIHRleHRzLgoKIyMgRHJvaXRzClRvdXQgY2UgcXVpIGVzdCBkYW5zIEJhYmVsL3NvdXJjZXMvIGVzdCBpbmRleMOpLiBOb3RlciBsYSBzaXR1YXRpb24gZGVzIGRyb2l0cyBkYW5zCmxlIGNoYW1wIHJpZ2h0cywgdXRpbGUgYXZhbnQgZGUgY2l0ZXIgb3UgZGUgcmVwcm9kdWlyZS4KCiMjIE5vdXZlbGxlcyByw6lmw6lyZW5jZXMKVsOpcmlmaWVyIHF1J2VsbGUgbidlc3QgcGFzIGTDqWrDoCBsw6AuIENoZXJjaGVyIHVuZSB2ZXJzaW9uIGxpYnJlbWVudCBhY2Nlc3NpYmxlLgpOZSBjb250b3VybmVyIGF1Y3VuIHDDqWFnZSwgcHJvdGVjdGlvbiBvdSB0ZXN0IGFudGktcm9ib3QuIERlbWFuZGVyIGF2YW50IGRlCnTDqWzDqWNoYXJnZXIgb3UgZGUgZG9ubmVyIG1vbiBhZHJlc3NlLiBDb250csO0bGVyIHF1ZSBsZSBmaWNoaWVyIGVzdCBsZSBib24gdGV4dGUsCmNvbXBsZXQuIENlIHF1aSBuJ2EgcGFzIMOpdMOpIGx1IG4nZXN0IHBhcyBwcsOpc2VudMOpIGNvbW1lIGx1IChhbmFseXNpcywgc2Vjb25kYXJ5KS4KSW50cm91dmFibGUgOiBsZSBub3RlciBkYW5zIEJhYmVsL2FfdHJvdXZlci5tZCBldCBtZSBsZSByYXBwZWxlci4KCiMjIMOAIHNhdm9pcgotIEJhYmVsL3dpa2kvaW5kZXgubWQgZXN0IGZhYnJpcXXDqSBwYXIgY29udHJvbGVyLnB5IDogbmUgcGFzIGwnw6ljcmlyZSDDoCBsYSBtYWluLgotIFBvdXIgdW4gbm9tIG91IHVuZSBleHByZXNzaW9uIGV4YWN0ZSwgY2hlcmNoZXIgYXVzc2kgbGVzIG1vdHMgZGFucyBsZXMgZmljaGllcnMKICBkZSBCYWJlbC90ZXh0ZXMvIGV0IEJhYmVsL3NvdXJjZXMvIDogbGEgcmVjaGVyY2hlIHBhciBsZSBzZW5zIHBldXQgbGVzIG1hbnF1ZXIuCi0gRm9ybWF0cyBub24gbHVzIHBhciBleHRyYWlyZS5weSAoLnBhZ2VzLCAuZG9jLi4uKSBldCBzY2FucyA6IHByb3Bvc2VyIHVuZQogIHNvbHV0aW9uIGV0IGF0dGVuZHJlIG1vbiBhY2NvcmQuCi0gTmUgcGFzIGNoYW5nZXIgbGVzIHLDqWdsYWdlcyBkZSBsJ2luZGV4IHNhbnMgcmVsYW5jZXIgZXByb3V2ZXIucHkuCi0gTGUgZMOpdGFpbCBlc3QgZGFucyBCYWJlbC9ndWlkZV9CYWJlbC5tZCwgcGFydGllIDYgOiBsZSByZWxpcmUgZW4gY2FzIGRlIGRvdXRlLgoKIyMgSW5nw6lyZXIgdW4gZG9jdW1lbnQgKHRvdXRlcyBsZXMgw6l0YXBlcywgZGFucyBsYSBtw6ptZSBzw6lhbmNlKQoxLiBleHRyYWlyZS5weQoyLiBMaXJlIGxlIGRvY3VtZW50LiDDiWNyaXJlIGxhIGZpY2hlIGRhbnMgQmFiZWwvd2lraS9zb3VyY2VzLyBhdmVjIHNlcyBsaWVucyA7CjMuIENyw6llciBvdSBjb21wbMOpdGVyIGxlcyBmaWNoZXMgY29uY2VwdCwgdGjDqHNlLCBlbnRpdMOpIHF1ZSBjZWxhIGFwcGVsbGUuCjQuIEFqb3V0ZXIgdW5lIGVudHLDqWUgw6AgQmFiZWwvd2lraS9sb2cubWQuCjUuIGluZGV4ZXIucHkKNi4gY29udHJvbGVyLnB5LCBldCBjb3JyaWdlciBjZSBxdSdpbCBzaWduYWxlLgoKIyMgwqsgYmFiZWw6IG1ldHMgw6Agam91ciDCuwpMYW5jZXIgZXh0cmFpcmUucHkgcHVpcyBjb250cm9sZXIucHkgOiBjZWx1aS1jaSBsaXN0ZSBsZXMgZG9jdW1lbnRzIHNhbnMgZmljaGUKKEJhYmVsL2pvdXJuYWwvYV9maWNoZXIudHh0KS4gTGVzIGluZ8OpcmVyLCBwdWlzIGluZGV4ZXIuCgojIyDCqyBiYWJlbDog4oCmIMK7ClLDqXBvbmRyZSBkZXB1aXMgQmFiZWwgOiBjYXRhbG9ndWUgZXQgbGllbnMsIHB1aXMgcmVjaGVyY2hlIGRhbnMgbGVzIGZpY2hlcywgcHVpcwpkYW5zIGxlcyB0ZXh0ZXMgOyBsZSB3ZWIgc2V1bGVtZW50IHNpIEJhYmVsIG5lIHN1ZmZpdCBwYXMuIENpdGVyIGxlcyBmaWNoZXMuCgojIyBTw6lhbmNlcwrCqyBiYWJlbDogYm9uam91ciDCuyA6IHJlbGlyZSBjZSBmaWNoaWVyLCBsZSBkZXJuaWVyIGNvbXB0ZSByZW5kdSBkZSBCYWJlbC9qb3VybmFsLywKYV90cm91dmVyLm1kLCBldCBzaWduYWxlciBsZXMgZG9jdW1lbnRzIHNhbnMgZmljaGUuCsKrIGJhYmVsOiBjaWFvIMK7IDogw6ljcmlyZSB1biBjb21wdGUgcmVuZHUgZGFucyBCYWJlbC9qb3VybmFsLywgaW5kZXhlciwgY29udHLDtGxlciwKZGlyZSBjZSBxdWkgcmVzdGUgZW4gc3VzcGVucy4KCiMjIFByb2pldHMgZW4gY291cnMKW1VuIHBhcmFncmFwaGUgcGFyIHByb2pldCA6IGludGVudGlvbiwgw6l0YXQuXQpgYGAKCiMjIDYuMyBUcmFpdGVyIGxlIGZvbmRzCgotICoqSW52ZW50YWlyZSBkJ2Fib3JkIDoqKiBmb3JtYXRzLCB2b2x1bWVzLCBkb3VibG9ucywgc2NhbnMgc2FucyB0ZXh0ZSwgZmljaGllcnMgcHJvdMOpZ8Opcy4KLSAqKkZvcm1hdHMgbm9uIGNvdXZlcnRzKiogcGFyIGBleHRyYWlyZS5weWAgKGAucGFnZXNgLCBgLmRvY2AsIGAucHB0eGDigKYpIDogY29tcGzDqXRlciBsZSBwcm9ncmFtbWUgKGB0ZXh0dXRpbGAgc3VyIE1hYywgb3UgYXV0cmUgb3V0aWwsIGF2ZWMgYWNjb3JkKS4KLSAqKlNjYW5zIDoqKiBwcm9wb3NlciB1bmUgcmVjb25uYWlzc2FuY2UgZGUgdGV4dGUgKGBvY3JteXBkZmAgZXQgc2VzIGxhbmd1ZXMpLCBhdmVjIGFjY29yZC4KLSAqKkltYWdlcyA6KiogdW4gZmljaGllciBjb21wYWdub24gYG5vbS5leHQubWRgIHBhciBpbWFnZSBvdSBzw6lyaWUgKGF1dGV1ciwgZGF0ZSwgcHJvdmVuYW5jZSwgZHJvaXRzLCBkZXNjcmlwdGlvbiA7IGludGVycHLDqXRhdGlvbnMgw6AgcGFydCkuIFBhciBsb3RzLCBhcHLDqHMgYXZvaXIgZGl0IGxlIGNvw7t0LiBBdWRpbyBldCBmaWxtIDogdHJhbnNjcmlwdGlvbiBvdSByZWxldsOpIGF2ZWMgcmVww6hyZXMgZGUgdGVtcHMuCi0gKipEcm9pdHMgOioqIHRvdXQgZXN0IGluZGV4w6kuIE5vdGVyIGxhIHNpdHVhdGlvbiBkZXMgZHJvaXRzIGRhbnMgbGUgY2hhbXAgYHJpZ2h0c2AgZGUgbGEgZmljaGUuCi0gKipGaWNoZXMgOioqIHRvdXMgbGVzIGRvY3VtZW50cyBkdSBmb25kcyBpbml0aWFsLCBlbiBjb21tZW7Dp2FudCBwYXIgYG1vaWAgZXQgbGVzIHRleHRlcyBwaXZvdHMgOyBwb3VyIHVuIGdyYW5kIGZvbmRzLCBwYXIgbG90cyBldCBhdmVjIGRlcyBhZ2VudHMgZW4gYXJyacOocmUtcGxhbiwgbGEgbGlzdGUgZGUgY2UgcXVpIHJlc3RlIMOpdGFudCBkb25uw6llIHBhciBgY29udHJvbGVyLnB5YC4gVG91dCBkb2N1bWVudCBhIHNhIGZpY2hlLCBtw6ptZSBicsOodmUgOyB1bmUgYWJzZW5jZSByZXNzZW1ibGUgw6AgdW4gb3VibGkuCgojIyA2LjQgTGUgd2lraSA6IG5hdHVyZSwgb3JpZ2luZSwgZm9ybWUKCiMjIyBga2luZGAgOiBsYSBuYXR1cmUgZCd1bmUgZmljaGUKCnwgYGtpbmRgIHwgVW5lIGZpY2hlIHBvdXLigKYgfCBEb3NzaWVyIHwKfC0tLXwtLS18LS0tfAp8IGByZWZlcmVuY2VgIHwgdW4gZG9jdW1lbnQgZCdhdXRydWksIHB1Ymxpw6kgb3UgY2l0YWJsZSB8IGBzb3VyY2VzL2AgfAp8IGBzb3VyY2VgIHwgdW4gbWF0w6lyaWF1IGRlIGxhIHBlcnNvbm5lLCBvdSBkZSBwcmVtacOocmUgbWFpbiAoYXJjaGl2ZSwgZW50cmV0aWVuLCBjYXJuZXQpIHwgYHNvdXJjZXMvYCB8CnwgYGNvbmNlcHRgIHwgdW5lIGlkw6llIGTDqXZlbG9wcMOpZSwgYXR0YWNow6llIMOgIHVuIG5vbSByw6l1dGlsaXNhYmxlIHwgYGNvbmNlcHRzL2AgfAp8IGB0aGVzaXNgIHwgdW5lIGFmZmlybWF0aW9uIHF1ZSBsJ29uIHBvdXJyYWl0IGNvbnRlc3RlciB8IGBjb25jZXB0cy9gIHwKfCBgZW50aXR5YCB8IHVuZSBwZXJzb25uZSwgdW4gY29sbGVjdGlmLCB1bmUgxZN1dnJlLCB1biBsaWV1LCB1biDDqXbDqW5lbWVudCB8IGBlbnRpdGllcy9gIHwKCkVudHJlIGNvbmNlcHQgZXQgdGjDqHNlIDogwqsgbCfDqWNvbG9naWUgZGUgbCdhdHRlbnRpb24gwrsgZXN0IHVuIGNvbmNlcHQgOyDCqyBsJ2F0dGVudGlvbiBzZSBwcm90w6hnZSBwYXIgZGVzIG1pbGlldXggcGx1cyBxdWUgcGFyIGxhIHZvbG9udMOpIMK7IGVzdCB1bmUgdGjDqHNlLgoKIyMjIGBvcmlnaW5gIDogZCdvw7kgY2VsYSB2aWVudAoKTGEgcXVlc3Rpb24gcG9zw6llIGTDqXBlbmQgZGUgbGEgbmF0dXJlIGRlIGxhIGZpY2hlLgoKfCBGaWNoZSB8IFF1ZXN0aW9uIHwgVmFsZXVycyB8CnwtLS18LS0tfC0tLXwKfCBgcmVmZXJlbmNlYCB8IENvbW1lbnQgbGEgZmljaGUgYS10LWVsbGUgw6l0w6kgZmFpdGUgPyB8IGBpbXBvcnRlZGAgKGRvY3VtZW50IGVuIG1haW4pLCBgYW5hbHlzaXNgIChkJ2FwcsOocyBsZSB3ZWIgc2V1bCksIGBzZWNvbmRhcnlgIChkJ2FwcsOocyB1biBhdXRyZSBhdXRldXIgcXVpIGxlIGNpdGUpIHwKfCBgc291cmNlYCB8IFF1aSBhIGZhaXQgbGUgbWF0w6lyaWF1ID8gfCBgc2VsZmAsIGBzaGFyZWRgICjDoCBwbHVzaWV1cnMsIGRvbnQgbGEgcGVyc29ubmUpLCBgZXh0ZXJuYWxgIHwKfCBgY29uY2VwdGAsIGB0aGVzaXNgIHwgUXVpIGEgZXUgbCdpZMOpZSA/IHwgYHNlbGZgLCBgZXh0ZXJuYWxgLCBgY29sbGFib3JhdGl2ZWAgKG7DqWUgZHUgZGlhbG9ndWUpIHwKfCBgZW50aXR5YCB8IChwYXMgZCdgb3JpZ2luYCkgfCB8CgpDZXR0ZSBkaXN0aW5jdGlvbiBlc3QgY2UgcXVpIMOpdml0ZSwgZGV1eCBhbnMgcGx1cyB0YXJkLCBkZSBzJ2F0dHJpYnVlciBsJ2lkw6llIGQndW4gYXV0cmUsIG91IGwnaW52ZXJzZS4KCiMjIyBgdHlwZWAgOiBsYSBmb3JtZQoKTGVzIGxpc3RlcyBzb250ICoqZmVybcOpZXMqKi4gU2FucyBjZWxhLCBvbiB2b2l0IHZpdGUgY29leGlzdGVyIGBhcnRpY2xlYCwgYGpvdXJuYWxfYXJ0aWNsZWAsIGBwYXBlcmAgcG91ciBsYSBtw6ptZSBjaG9zZS4gUG91ciBham91dGVyIHVuZSB2YWxldXIsIG9uIGwnYWpvdXRlIGQnYWJvcmQgZGFucyBgb3V0aWxzL2NvbnRyb2xlci5weWAuCgotIGByZWZlcmVuY2VgIDogYGFydGljbGVgLCBgYm9va2AsIGBjaGFwdGVyYCwgYGRpc3NlcnRhdGlvbmAsIGBjYXRhbG9ndWVgLCBgaW50ZXJ2aWV3YCwgYHdlYl9wYWdlYCwgYGFydHdvcmtgLCBgaW1hZ2Vfc2V0YCwgYGZpbG1gLCBgYXVkaW9gLCBgb3RoZXJgCi0gYHNvdXJjZWAgOiBgcHVibGljYXRpb25gLCBgdHJhbnNsYXRpb25gLCBgcmVzZWFyY2hfbm90ZXNgLCBgdGVhY2hpbmdgLCBgYXJ0d29ya2AsIGBhcnRpc3RpY19wcm9qZWN0YCwgYGFyY2hpdmVgLCBgaW1hZ2Vfc2V0YCwgYHRyYW5zY3JpcHRgLCBgY29ycmVzcG9uZGVuY2VgLCBgb3RoZXJgCi0gYGVudGl0eWAgOiBgcGVyc29uYCwgYGNvbGxlY3RpdmVgLCBgd29ya2AsIGBwbGFjZWAsIGBldmVudGAsIGBpbnN0aXR1dGlvbmAKCiMjIDYuNSBMZXMgZmljaGVzCgojIyMgTCdlbi10w6p0ZQoKYGBgeWFtbAotLS0KaWQ6IDE5OTgtbm9tLXRpdHJlLWNvdXJ0ICAgICAgICAgICMgaWRlbnRpcXVlIGF1IG5vbSBkdSBmaWNoaWVyLCBzYW5zIC5tZApraW5kOiByZWZlcmVuY2UKb3JpZ2luOiBpbXBvcnRlZAp0eXBlOiBhcnRpY2xlCnRpdGxlOiAiVGl0cmUgbGlzaWJsZSIKYXV0aG9yczogWyJOb20sIFByw6lub20iXQp5ZWFyOiAxOTk4Cmxhbmc6IGVuCnRoZW1lczogW2F0dGVudGlvbiwgw6ljb2xvZ2llXSAgICAgIyBtb3RzLWNsw6lzIGxpYnJlcyA7IGxlcyByw6l1dGlsaXNlcgpwcm9qZWN0czogICAgICAgICAgICAgICAgICAgICAgICAgICMgdXRpbGUgw6AgcXVvaSA/IChmYWN1bHRhdGlmKQogIGVzc2FpLWF0dGVudGlvbjogImZvdXJuaXQgbGEgZGlzdGluY3Rpb24gY2VudHJhbGUgZHUgY2hhcGl0cmUgMiIKcmlnaHRzOiAidG91cyBkcm9pdHMgcsOpc2VydsOpcyIKZmlsZXM6IFsic291cmNlcy9hdXRyZXMvbm9tIG9yaWdpbmFsIGR1IGZpY2hpZXIucGRmIl0KdGV4dHM6IFsidGV4dGVzL2F1dHJlcy9ub20gb3JpZ2luYWwgZHUgZmljaGllci5wZGYudHh0Il0KZGF0ZV9hZGRlZDogIjIwMjYtMDEtMTUiCi0tLQpgYGAKCkxlcyBub21zIGRlcyBjaGFtcHMgZXQgbGVzIHZhbGV1cnMgZGUgYGtpbmRgLCBgb3JpZ2luYCwgYHR5cGVgIHJlc3RlbnQgZW4gYW5nbGFpcywgcGFyY2UgcXVlIGxlcyBwcm9ncmFtbWVzIGxlcyBsaXNlbnQuIFRvdXQgbGUgcmVzdGUgcyfDqWNyaXQgZGFucyBsYSBsYW5ndWUgZGUgbGEgcGVyc29ubmUuCgojIyMgTGUgY29ycHMKCioqRG9jdW1lbnQqKiAoYHJlZmVyZW5jZWAsIGBzb3VyY2VgKSA6CgpgYGBtYXJrZG93bgojIFRpdHJlCiMjIFNvdXJjZSAgICAgICAgICAgIGxpZW4gdmVycyBsJ29yaWdpbmFsIGV0IHZlcnMgbGUgdGV4dGUKIyMgQXJndW1lbnQgICAgICAgICAgY2UgcXVlIGRpdCBsZSBkb2N1bWVudCwgZmlkw6hsZW1lbnQKIyMgUGFzc2FnZXMgICAgICAgICAgcXVlbHF1ZXMgY2l0YXRpb25zIGV4YWN0ZXMsIGF2ZWMgbGEgcGFnZQojIyBQb3J0w6llICAgICAgICAgICAgY2UgcXVlIGxhIHBlcnNvbm5lIGVuIGZhaXQsIGNlIHF1J2VsbGUgZW4gZGlzY3V0ZQojIyBMaWVucyAgICAgICAgICAgICB2ZXJzIGNvbmNlcHRzLCBlbnRpdMOpcywgYXV0cmVzIGRvY3VtZW50cwpgYGAKCioqSWTDqWUqKiAoYGNvbmNlcHRgLCBgdGhlc2lzYCkgOgoKYGBgbWFya2Rvd24KIyBUaXRyZQojIyBEw6lmaW5pdGlvbiAgICAgICAgb3UgbCfDqW5vbmPDqSBkZSBsYSB0aMOoc2UsIGNpdGFibGUgdGVsIHF1ZWwKIyMgRMOpdmVsb3BwZW1lbnQgICAgIGxhIHN0cnVjdHVyZSBkZSBsJ2lkw6llCiMjIFNvdXJjZXMgICAgICAgICAgIGxlcyBkb2N1bWVudHMgcXVpIGxhIHBvcnRlbnQKIyMgUmVsYXRpb25zICAgICAgICAgcHJvbG9uZ2XigKYgLyBzJ29wcG9zZSDDoOKApiAvIGFubm9uY2XigKYKIyMgUmFwcG9ydCDDoCBtb24gdHJhdmFpbCAgICAgKGluZGlzcGVuc2FibGUgc2kgb3JpZ2luOiBleHRlcm5hbCkKYGBgCgoqKkVudGl0w6kqKiA6IHF1aSBvdSBxdW9pLCByZXDDqHJlcyBkYXTDqXMsIMWTdXZyZXMsIGRvY3VtZW50cyBkZSBCYWJlbCBxdWkgZW4gcGFybGVudCwgaW1hZ2VzIGxpw6llcy4KClVuZSAqKnRyYWR1Y3Rpb24qKiBkZSBsYSBwZXJzb25uZSBlc3QgdW5lIGBzb3VyY2VgIGRlIHR5cGUgYHRyYW5zbGF0aW9uYCwgcmVsacOpZSDDoCBsYSBgcmVmZXJlbmNlYCBkZSBsJ29yaWdpbmFsLiBMZXMgbGllbnMgc29udCByZWxhdGlmcyBldCB0eXDDqXMgcGFyIGxhIHBocmFzZSBxdWkgbGVzIHBvcnRlIDogYFMnb3Bwb3NlIMOgIFtsYSB0aMOoc2UgZGUgbGEgcmFyZXTDqV0oLi4vY29uY2VwdHMvcmFyZXRlLWF0dGVudGlvbi5tZCkuYAoKIyMgNi42IENoZXJjaGVyIGV0IGZhaXJlIGVudHJlciB1bmUgbm91dmVsbGUgcsOpZsOpcmVuY2UKCjEuICoqVsOpcmlmaWVyIGQnYWJvcmQqKiBxdWUgQmFiZWwgbmUgbCdhIHBhcyBkw6lqw6AuCjIuICoqQ2hlcmNoZXIgZGVzIHZlcnNpb25zIGxpYnJlbWVudCBhY2Nlc3NpYmxlcyoqIDogc2l0ZSBkZSBsJ2F1dGV1ciwgYXJjaGl2ZXMgb3V2ZXJ0ZXMgKEhBTCwgYXJYaXYpLCBiaWJsaW90aMOocXVlcyBudW3DqXJpcXVlcyAoR2FsbGljYSwgSW50ZXJuZXQgQXJjaGl2ZSwgV2lraXNvdXJjZSksIHJldnVlcyBlbiBhY2PDqHMgb3V2ZXJ0LCBzZXJ2aWNlIFVucGF5d2FsbCBwb3VyIGxlcyBhcnRpY2xlcyAoaWwgZGVtYW5kZSB1bmUgYWRyZXNzZSDDqWxlY3Ryb25pcXVlIDogbGEgZGVtYW5kZXIgw6AgbGEgcGVyc29ubmUgYXZhbnQpLgozLiAqKlJlc3BlY3RlciBsZXMgYmFycmnDqHJlcyoqIDogbmUgcGFzIGNvbnRvdXJuZXIgdW4gcMOpYWdlLCB1bmUgcHJvdGVjdGlvbiBvdSB1biB0ZXN0IGFudGktcm9ib3QuIFBhc3NlciBwYXIgdW5lIGJpYmxpb3Row6hxdWUsIHVuIGFjaGF0LCBsJ2F1dGV1ci4KNC4gKipDb250csO0bGVyIGNlIHF1J29uIGEgb2J0ZW51KiogOiBsZSBib24gdGV4dGUsIGNvbXBsZXQsIGxhIGJvbm5lIMOpZGl0aW9uLiBVbiBmaWNoaWVyIG1hbCDDqXRpcXVldMOpIGZhdXNzZSB0b3V0IGNlIHF1aSBzdWl0Lgo1LiAqKkluZ8OpcmVyKiogKHRvdXRlcyBsZXMgw6l0YXBlcykuCjYuICoqU2kgcmllbiBuJ2VzdCBhY2Nlc3NpYmxlKiosIG5vdGVyIGwnZW50csOpZSBkYW5zIGBCYWJlbC9hX3Ryb3V2ZXIubWRgIDogbGEgcsOpZsOpcmVuY2UgY29tcGzDqHRlLCBjZSBxdSdvbiBlbiBhdHRlbmQsIG/DuSBsJ29uIGEgY2hlcmNow6kuIFJhcHBlbGVyIGxhIGxpc3RlIGRlIHRlbXBzIGVuIHRlbXBzLgoKVW5lIGZpY2hlIGZhaXRlIGQnYXByw6hzIHVuIHLDqXN1bcOpIG91IHVuIGNvbW1lbnRhaXJlIGxlIGRpdCAoYGFuYWx5c2lzYCBvdSBgc2Vjb25kYXJ5YCkuIE9uIG5lIGZhaXQgcGFzIHBhc3NlciBwb3VyIGx1IGNlIHF1aSBuZSBsJ2EgcGFzIMOpdMOpLgoKKipFbnRyZXRpZW4uKiogYGNvbnRyb2xlci5weWAgdsOpcmlmaWUgbGVzIGVuLXTDqnRlcywgbGVzIHZhbGV1cnMsIGxlcyBsaWVucyBjYXNzw6lzLCBsZXMgZmljaGllcnMgaW50cm91dmFibGVzLCBsZXMgZmljaGVzIGlzb2zDqWVzLCBsaXN0ZSBsZXMgZG9jdW1lbnRzIHNhbnMgZmljaGUsIGV0IHJlZmFpdCBsZSBjYXRhbG9ndWUuIElsIG4nw6ljcmFzZSBqYW1haXMgdW4gYGluZGV4Lm1kYCBxdSdpbCBuJ2EgcGFzIGZhYnJpcXXDqS4gSWwgbmUganVnZSBwYXMgbGUgZm9uZCA6IGRlIHRlbXBzIGVuIHRlbXBzLCBwcm9wb3NlciB1bmUgcmVsZWN0dXJlIGRlcyBjb250cmFkaWN0aW9ucyBldCBkZXMgZmljaGVzIHF1aSByZXBvc2VudCBzdXIgdW4gcsOpc3Vtw6kgc2V1bGVtZW50LgoKIyMgNi43IEwnaW5kZXggc8OpbWFudGlxdWUKCkRldXggY29sbGVjdGlvbnMgOiAqKmB3aWtpYCoqIChsZXMgZmljaGVzLCBzZWN0aW9uIHBhciBzZWN0aW9uKSBldCAqKmB0ZXh0ZXNgKiogKGxlcyBkb2N1bWVudHMgZXh0cmFpdHMgZXQgbGVzIG5vdGVzKS4gYGluZGV4ZXIucHlgIGNvbXBhcmUgY2UgcXVpIGVzdCBzdXIgbGUgZGlzcXVlIMOgIGNlIHF1aSBlc3QgaW5kZXjDqSwgbmUgcmVjYWxjdWxlIHF1ZSBsZSBjaGFuZ8OpIGV0IHJldGlyZSBsZSBkaXNwYXJ1IDsgbGUgbGFuY2VyIGFwcsOocyBjaGFxdWUgYWpvdXQuIGBpbmRleGVyLnB5IC0tdG91dC1yZWZhaXJlYCByZWNvbnN0cnVpdCB0b3V0LCBhcHLDqHMgdW4gY2hhbmdlbWVudCBkZSByw6lnbGFnZS4KCnwgUsOpZ2xhZ2UgfCBWYWxldXIgfCBSYWlzb24gfAp8LS0tfC0tLXwtLS18CnwgTW9kw6hsZSB8IGBwYXJhcGhyYXNlLW11bHRpbGluZ3VhbC1NaW5pTE0tTDEyLXYyYCB8IG11bHRpbGluZ3VlLCBsw6lnZXIsIHNhbnMgZnJhaXMgfAp8IExvbmd1ZXVyIGx1ZSB8IDI1NiDCqyB0b2tlbnMgwrsgKGZyYWdtZW50cyBkZSBtb3RzKSB8IGF1LWRlbMOgLCBsZSB0ZXh0ZSBlc3QgaWdub3LDqSAqKnNhbnMgYXVjdW4gbWVzc2FnZSoqIHwKfCBFeHRyYWl0IHwgMjIwIHRva2VucywgYXZlYyA0MCBkZSByZWNvdXZyZW1lbnQgfCBlbnZpcm9uIHVuIHBhcmFncmFwaGUgfAp8IEVuIHTDqnRlIGQnZXh0cmFpdCB8IGxlIHRpdHJlIGR1IGRvY3VtZW50IHwgdW4gcGFzc2FnZSBwcmlzIGF1IG1pbGlldSBkJ3VuIGxpdnJlIHJlc3RlIHNpdHXDqSB8CnwgUmVjaGVyY2hlIChgZWZfc2VhcmNoYCkgfCAxMDAwIHwgbGEgdmFsZXVyIHBhciBkw6lmYXV0IG1hbnF1ZSBkZXMgcsOpc3VsdGF0cyBzdXIgdW4gZ3JhbmQgZm9uZHMgfAp8IExlY3R1cmUgZGUgbGEgYmFzZSB8IHBhciB0cmFuY2hlcyBkZSA1IDAwMCB8IGF1LWRlbMOgIGQnZW52aXJvbiAxMDAgMDAwIGV4dHJhaXRzLCBsYSBsZWN0dXJlIGQndW4gY291cCDDqWNob3VlIHwKCkFwcsOocyB0b3V0IGNoYW5nZW1lbnQgOiBgZXByb3V2ZXIucHlgLCBxdWkgdsOpcmlmaWUgcXVlIGRlcyBwYXNzYWdlcyBwcmlzIGF1IG1pbGlldSBkZXMgZG9jdW1lbnRzIHNvbnQgcmV0cm91dsOpcy4KCkxhIHJlY2hlcmNoZSBwYXIgbGUgc2VucyBuZSByZW1wbGFjZSBwYXMgbGEgcmVjaGVyY2hlIGRlIG1vdHMgOiBwb3VyIHVuIG5vbSBvdSB1bmUgZXhwcmVzc2lvbiBleGFjdGUsIGNoZXJjaGVyIGF1c3NpIGRhbnMgbGVzIGZpY2hpZXJzIHRleHRlLgoKCiMjIDYuOCBMZXMgcHJvZ3JhbW1lcwoKRXNzYXnDqXMgc3VyIHVuIHBldGl0IGF0ZWxpZXIgZCdlc3NhaSAoUHl0aG9uIDMuMTIsIGNocm9tYWRiIDEuNSwgc2VudGVuY2UtdHJhbnNmb3JtZXJzIDUuNikuCgojIyMgYG91dGlscy9jb21tdW4ucHlgIDogcsOpZ2xhZ2VzIHBhcnRhZ8OpcwoKYGBgcHl0aG9uCiIiIlLDqWdsYWdlcyBldCBmb25jdGlvbnMgcGFydGFnw6lzIHBhciBsZXMgb3V0aWxzIGRlIEJhYmVsLiIiIgppbXBvcnQgcmUKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmltcG9ydCB5YW1sCgpCQUJFTCA9IFBhdGgoX19maWxlX18pLnJlc29sdmUoKS5wYXJlbnQucGFyZW50CldJS0kgPSBCQUJFTCAvICJ3aWtpIgpJTkRFWCA9IEJBQkVMIC8gImluZGV4X3NlbWFudGlxdWUiCk1PREVMRSA9ICJwYXJhcGhyYXNlLW11bHRpbGluZ3VhbC1NaW5pTE0tTDEyLXYyIiAgICMgbXVsdGlsaW5ndWUsIGzDqWdlciwgdG91cm5lIHN1ciB1biBvcmRpbmF0ZXVyIHBvcnRhYmxlCkRPU1NJRVJTX1dJS0kgPSB7InJlZmVyZW5jZSI6ICJzb3VyY2VzIiwgInNvdXJjZSI6ICJzb3VyY2VzIiwgImNvbmNlcHQiOiAiY29uY2VwdHMiLAogICAgICAgICAgICAgICAgICJ0aGVzaXMiOiAiY29uY2VwdHMiLCAiZW50aXR5IjogImVudGl0aWVzIn0KCgpkZWYgbGlyZV9maWNoZShjaGVtaW4pOgogICAgdGV4dGUgPSBjaGVtaW4ucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIsIGVycm9ycz0icmVwbGFjZSIpCiAgICBpZiB0ZXh0ZS5zdGFydHN3aXRoKCItLS0iKToKICAgICAgICBmaW4gPSB0ZXh0ZS5maW5kKCJcbi0tLSIsIDMpCiAgICAgICAgaWYgZmluICE9IC0xOgogICAgICAgICAgICB0cnk6CiAgICAgICAgICAgICAgICByZXR1cm4geWFtbC5zYWZlX2xvYWQodGV4dGVbMzpmaW5dKSBvciB7fSwgdGV4dGVbZmluICsgNDpdCiAgICAgICAgICAgIGV4Y2VwdCB5YW1sLllBTUxFcnJvciBhcyBlOgogICAgICAgICAgICAgICAgcmV0dXJuIHsiX2VycmV1ciI6IHN0cihlKS5zcGxpdCgiXG4iKVswXX0sIHRleHRlCiAgICByZXR1cm4geyJfZXJyZXVyIjogImVuLXTDqnRlIGFic2VudCJ9LCB0ZXh0ZQoKCmRlZiBmaWNoZXMoKToKICAgIGZvciBkb3NzaWVyIGluICgic291cmNlcyIsICJjb25jZXB0cyIsICJlbnRpdGllcyIpOgogICAgICAgIGZvciBwIGluIHNvcnRlZCgoV0lLSSAvIGRvc3NpZXIpLmdsb2IoIioubWQiKSk6CiAgICAgICAgICAgIG1ldGEsIGNvcnBzID0gbGlyZV9maWNoZShwKQogICAgICAgICAgICB5aWVsZCBwLCBtZXRhLCBjb3JwcwoKCmRlZiBub21fZGVfY2hhbXAobm9tKToKICAgIHJldHVybiAicHJvamV0XyIgKyByZS5zdWIociJcVysiLCAiXyIsIHN0cihub20pLmxvd2VyKCkpLnN0cmlwKCJfIikKCgpkZWYgdG91dF9saXJlKGNvbGxlY3Rpb24sIGNoYW1wcyk6CiAgICAiIiJjb2xsZWN0aW9uLmdldCgpIHBhciB0cmFuY2hlcyA6IGQndW4gc2V1bCBjb3VwLCBsYSBiYXNlIMOpY2hvdWUgc3VyIHVuZSBncmFuZGUgY29sbGVjdGlvbi4iIiIKICAgIHRvdXQsIGRlYnV0ID0geyJpZHMiOiBbXSwgKip7azogW10gZm9yIGsgaW4gY2hhbXBzfX0sIDAKICAgIHdoaWxlIFRydWU6CiAgICAgICAgcGFnZSA9IGNvbGxlY3Rpb24uZ2V0KGxpbWl0PTUwMDAsIG9mZnNldD1kZWJ1dCwgaW5jbHVkZT1jaGFtcHMpCiAgICAgICAgaWYgbm90IHBhZ2VbImlkcyJdOgogICAgICAgICAgICByZXR1cm4gdG91dAogICAgICAgIHRvdXRbImlkcyJdICs9IHBhZ2VbImlkcyJdCiAgICAgICAgZm9yIGsgaW4gY2hhbXBzOgogICAgICAgICAgICB0b3V0W2tdICs9IGxpc3QocGFnZVtrXSkKICAgICAgICBkZWJ1dCArPSBsZW4ocGFnZVsiaWRzIl0pCmBgYAoKIyMjIGBvdXRpbHMvZXh0cmFpcmUucHlgIDogZmFicmlxdWUgbGVzIHZlcnNpb25zIHRleHRlCgpgYGBweXRob24KIyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJGYWJyaXF1ZSBkYW5zIHRleHRlcy8gbGEgdmVyc2lvbiB0ZXh0ZSBkZSBjaGFxdWUgZG9jdW1lbnQgZGUgc291cmNlcy8gKFBERiwgV29yZCwgRVBVQiwgT0RULCBIVE1MKSwKZXQgbGlzdGUgbGVzIGltYWdlcyBxdWkgbidvbnQgcGFzIGVuY29yZSBkZSBkZXNjcmlwdGlvbi4gTmUgdG91Y2hlIGphbWFpcyBhdXggb3JpZ2luYXV4LiIiIgppbXBvcnQgc3VicHJvY2Vzcwpmcm9tIGNvbW11biBpbXBvcnQgQkFCRUwKClNPVVJDRVMsIFRFWFRFUyA9IEJBQkVMIC8gInNvdXJjZXMiLCBCQUJFTCAvICJ0ZXh0ZXMiClBBTkRPQyA9IHsiLmRvY3giLCAiLm9kdCIsICIuZXB1YiIsICIuaHRtbCIsICIuaHRtIiwgIi5ydGYifQpJTUFHRVMgPSB7Ii5qcGciLCAiLmpwZWciLCAiLnBuZyIsICIudGlmIiwgIi50aWZmIiwgIi5oZWljIiwgIi53ZWJwIn0KZmFpdHMsIHZpZGVzLCBzYW5zX2Rlc2NyaXB0aW9uID0gMCwgW10sIFtdCmZvciBmIGluIHNvcnRlZChTT1VSQ0VTLnJnbG9iKCIqIikpOgogICAgZXh0ID0gZi5zdWZmaXgubG93ZXIoKQogICAgY2libGUgPSAoVEVYVEVTIC8gZi5yZWxhdGl2ZV90byhTT1VSQ0VTKSkud2l0aF9uYW1lKGYubmFtZSArICIudHh0IikKICAgIGlmIGV4dCBpbiBJTUFHRVM6CiAgICAgICAgaWYgbm90IGYud2l0aF9uYW1lKGYubmFtZSArICIubWQiKS5leGlzdHMoKToKICAgICAgICAgICAgc2Fuc19kZXNjcmlwdGlvbi5hcHBlbmQoZi5yZWxhdGl2ZV90byhCQUJFTCkpCiAgICAgICAgY29udGludWUKICAgIGlmIGV4dCAhPSAiLnBkZiIgYW5kIGV4dCBub3QgaW4gUEFORE9DOgogICAgICAgIGNvbnRpbnVlCiAgICBpZiBjaWJsZS5leGlzdHMoKSBhbmQgY2libGUuc3RhdCgpLnN0X210aW1lID49IGYuc3RhdCgpLnN0X210aW1lOgogICAgICAgIGNvbnRpbnVlCiAgICBjaWJsZS5wYXJlbnQubWtkaXIocGFyZW50cz1UcnVlLCBleGlzdF9vaz1UcnVlKQogICAgY29tbWFuZGUgPSAoWyJwZGZ0b3RleHQiLCAiLWxheW91dCIsIHN0cihmKSwgc3RyKGNpYmxlKV0gaWYgZXh0ID09ICIucGRmIgogICAgICAgICAgICAgICAgZWxzZSBbInBhbmRvYyIsIHN0cihmKSwgIi10IiwgInBsYWluIiwgIi0td3JhcD1ub25lIiwgIi1vIiwgc3RyKGNpYmxlKV0pCiAgICBpZiBzdWJwcm9jZXNzLnJ1bihjb21tYW5kZSkucmV0dXJuY29kZSA9PSAwOgogICAgICAgIGZhaXRzICs9IDEKICAgICAgICBpZiBsZW4oY2libGUucmVhZF90ZXh0KGVycm9ycz0icmVwbGFjZSIpLnNwbGl0KCkpIDwgNTA6CiAgICAgICAgICAgIHZpZGVzLmFwcGVuZChmLnJlbGF0aXZlX3RvKEJBQkVMKSkgICAgICAjIHNhbnMgZG91dGUgdW4gUERGIHNjYW5uw6kgOiByZWNvbm5haXNzYW5jZSBkZSB0ZXh0ZSBuw6ljZXNzYWlyZQpwcmludChmIntmYWl0c30gdGV4dGUocykgZXh0cmFpdChzKSIpCmZvciB0aXRyZSwgbGlzdGUgaW4gKCgiUHJlc3F1ZSBzYW5zIHRleHRlIChzY2FuID8pIiwgdmlkZXMpLCAoIkltYWdlcyBzYW5zIGRlc2NyaXB0aW9uIiwgc2Fuc19kZXNjcmlwdGlvbikpOgogICAgaWYgbGlzdGU6CiAgICAgICAgcHJpbnQoZiJ7dGl0cmV9IDoiKTsgW3ByaW50KCIgICIsIHgpIGZvciB4IGluIGxpc3RlXQpgYGAKCiMjIyBgb3V0aWxzL2luZGV4ZXIucHlgIDogY29uc3RydWl0IGwnaW5kZXgKCmBgYHB5dGhvbgojIS91c3IvYmluL2VudiBweXRob24zCiIiIkNvbnN0cnVpdCBvdSBtZXQgw6Agam91ciBsJ2luZGV4IHPDqW1hbnRpcXVlIDogY29sbGVjdGlvbiBgd2lraWAgKGxlcyBmaWNoZXMpIGV0IGB0ZXh0ZXNgIChsZXMgZG9jdW1lbnRzKS4KVXNhZ2UgOiBweXRob24zIG91dGlscy9pbmRleGVyLnB5IFstLXRvdXQtcmVmYWlyZV0KTGVzIGV4dHJhaXRzIHNvbnQgZMOpY291cMOpcyBlbiBUT0tFTlMsIGphbWFpcyBlbiBtb3RzIDogYXUtZGVsw6AgZGUgc2EgbGltaXRlLCBsZSBtb2TDqGxlIGlnbm9yZSBsZSB0ZXh0ZQpzYW5zIHJpZW4gc2lnbmFsZXIuIFNldWwgY2UgcXVpIGEgY2hhbmfDqSBlc3QgcmVjYWxjdWzDqSA7IGNlIHF1aSBhIGRpc3BhcnUgZXN0IHJldGlyw6kuIiIiCmltcG9ydCBzeXMKaW1wb3J0IGNocm9tYWRiCmZyb20gc2VudGVuY2VfdHJhbnNmb3JtZXJzIGltcG9ydCBTZW50ZW5jZVRyYW5zZm9ybWVyCmZyb20gY29tbXVuIGltcG9ydCBCQUJFTCwgSU5ERVgsIE1PREVMRSwgZmljaGVzLCBub21fZGVfY2hhbXAsIHRvdXRfbGlyZQoKTFUgPSAyNTYgICAgICAgICAgICAjIHRva2VucyBsdXMgcGFyIGxlIG1vZMOobGUgcG91ciBjaGFxdWUgZXh0cmFpdApUQUlMTEUgPSAyMjAgICAgICAgICMgdG9rZW5zIGRlIHRleHRlIHBhciBleHRyYWl0IChsZSByZXN0ZSB2YSBhdSB0aXRyZSByYXBwZWzDqSBlbiB0w6p0ZSkKUkVDT1VWUkVNRU5UID0gNDAKTE9UID0gMjU2Cgptb2RlbGUgPSBTZW50ZW5jZVRyYW5zZm9ybWVyKE1PREVMRSkKbW9kZWxlLm1heF9zZXFfbGVuZ3RoID0gTFUKCgpkZWYgZGVjb3VwZXIodGV4dGUpOgogICAgdGV4dGUgPSB0ZXh0ZS5zdHJpcCgpCiAgICBpZiBsZW4odGV4dGUpIDwgNTA6CiAgICAgICAgcmV0dXJuIFtdCiAgICBwb3MgPSBtb2RlbGUudG9rZW5pemVyKHRleHRlLCBhZGRfc3BlY2lhbF90b2tlbnM9RmFsc2UsIHJldHVybl9vZmZzZXRzX21hcHBpbmc9VHJ1ZSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgdmVyYm9zZT1GYWxzZSlbIm9mZnNldF9tYXBwaW5nIl0KICAgIG1vcmNlYXV4LCBkZWJ1dCA9IFtdLCAwCiAgICB3aGlsZSBUcnVlOgogICAgICAgIGZpbiA9IG1pbihkZWJ1dCArIFRBSUxMRSwgbGVuKHBvcykpCiAgICAgICAgaWYgZmluIDwgbGVuKHBvcyk6ICAgICAgICAgICAgICAgICAgICAgICMgbmUgcGFzIGNvdXBlciB1biBtb3QKICAgICAgICAgICAgZmluID0gbmV4dCgoayBmb3IgayBpbiByYW5nZShmaW4sIGZpbiAtIDI1LCAtMSkgaWYgdGV4dGVbcG9zW2tdWzBdIC0gMV0uaXNzcGFjZSgpKSwgZmluKQogICAgICAgIG1vcmNlYXV4LmFwcGVuZCh0ZXh0ZVtwb3NbZGVidXRdWzBdOnBvc1tmaW4gLSAxXVsxXV0uc3RyaXAoKSkKICAgICAgICBpZiBmaW4gPj0gbGVuKHBvcyk6CiAgICAgICAgICAgIHJldHVybiBtb3JjZWF1eAogICAgICAgIGRlYnV0ID0gZmluIC0gUkVDT1VWUkVNRU5UCiAgICAgICAgZm9yIGsgaW4gcmFuZ2UoZGVidXQsIGRlYnV0IC0gMTAsIC0xKToKICAgICAgICAgICAgaWYgdGV4dGVbcG9zW2tdWzBdIC0gMV0uaXNzcGFjZSgpOgogICAgICAgICAgICAgICAgZGVidXQgPSBrCiAgICAgICAgICAgICAgICBicmVhawoKCmRlZiBleHRyYWl0cyhjaGVtaW4sIHRpdHJlLCB0ZXh0ZSwgbWV0YSwgY2xlPSIiKToKICAgIGNvdXJ0ID0gIiAiLmpvaW4oc3RyKHRpdHJlKS5zcGxpdCgpWzoxNl0pCiAgICBmb3IgaSwgbSBpbiBlbnVtZXJhdGUoZGVjb3VwZXIodGV4dGUpKToKICAgICAgICB5aWVsZCBmIntjaGVtaW59Ojp7Y2xlfXtpfSIsIGYiW3tjb3VydH1dIHttfSIsIHsqKm1ldGEsICJzb3VyY2UiOiBjaGVtaW4sICJyYW5nIjogaX0KCgpkZWYgZXh0cmFpdHNfd2lraSgpOgogICAgZm9yIHAsIGZtLCBjb3JwcyBpbiBmaWNoZXMoKToKICAgICAgICBjaGVtaW4gPSBzdHIocC5yZWxhdGl2ZV90byhCQUJFTCkpCiAgICAgICAgbWV0YSA9IHsic2x1ZyI6IHAuc3RlbSwgImtpbmQiOiBzdHIoZm0uZ2V0KCJraW5kIiwgIiIpKSwgIm9yaWdpbiI6IHN0cihmbS5nZXQoIm9yaWdpbiIpIG9yICIiKSwKICAgICAgICAgICAgICAgICJ0eXBlIjogc3RyKGZtLmdldCgidHlwZSIpIG9yICIiKX0KICAgICAgICBwcm9qZXRzID0gZm0uZ2V0KCJwcm9qZWN0cyIpIG9yIHt9CiAgICAgICAgbWV0YS51cGRhdGUoe25vbV9kZV9jaGFtcChuKTogVHJ1ZSBmb3Igbiwgbm90ZSBpbiBwcm9qZXRzLml0ZW1zKCkgaWYgbm90ZX0pCiAgICAgICAgdGl0cmUgPSBmbS5nZXQoInRpdGxlIiwgcC5zdGVtKQogICAgICAgIHNlY3Rpb25zID0gKCJcbiIgKyBjb3Jwcykuc3BsaXQoIlxuIyMgIikKICAgICAgICBzZWN0aW9ucy5hcHBlbmQoIlxuIi5qb2luKGYie259IDoge25vdGV9IiBmb3Igbiwgbm90ZSBpbiBwcm9qZXRzLml0ZW1zKCkgaWYgbm90ZSkpCiAgICAgICAgZm9yIGssIHNlY3Rpb24gaW4gZW51bWVyYXRlKHNlY3Rpb25zKToKICAgICAgICAgICAgeWllbGQgZnJvbSBleHRyYWl0cyhjaGVtaW4sIHRpdHJlLCBzZWN0aW9uLCBtZXRhLCBjbGU9ZiJze2t9LSIpCgoKZGVmIGV4dHJhaXRzX3RleHRlcygpOgogICAgIyDDoCBxdWVsbGUgZmljaGUgYXBwYXJ0aWVudCBjaGFxdWUgdGV4dGUKICAgIGZpY2hlX2RlID0ge3Q6IHAuc3RlbSBmb3IgcCwgZm0sIF8gaW4gZmljaGVzKCkgZm9yIHQgaW4gKGZtLmdldCgidGV4dHMiKSBvciBbXSl9CiAgICBmb3IgcmFjaW5lIGluICgidGV4dGVzIiwgInNvdXJjZXMiLCAidHJhdmF1eCIpOgogICAgICAgIGZvciBmIGluIHNvcnRlZCgoQkFCRUwgLyByYWNpbmUpLnJnbG9iKCIqIikpOgogICAgICAgICAgICBjaGVtaW4gPSBzdHIoZi5yZWxhdGl2ZV90byhCQUJFTCkpCiAgICAgICAgICAgIGlmIGYuc3VmZml4Lmxvd2VyKCkgbm90IGluICgiLnR4dCIsICIubWQiKSBvciAocmFjaW5lID09ICJ0cmF2YXV4IiBhbmQgImFyY2hpdmUiIGluIGNoZW1pbi5sb3dlcigpLnNwbGl0KCIvIilbOi0xXSk6CiAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICB5aWVsZCBmcm9tIGV4dHJhaXRzKGNoZW1pbiwgZi5zdGVtLCBmLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiLCBlcnJvcnM9InJlcGxhY2UiKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB7InpvbmUiOiByYWNpbmUsICJmaWNoZSI6IGZpY2hlX2RlLmdldChjaGVtaW4sICIiKX0pCgoKZGVmIHN5bmNocm9uaXNlcihjbGllbnQsIG5vbSwgdm91bHUsIHJlZmFpcmUpOgogICAgaWYgcmVmYWlyZToKICAgICAgICB0cnk6CiAgICAgICAgICAgIGNsaWVudC5kZWxldGVfY29sbGVjdGlvbihub20pCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbjoKICAgICAgICAgICAgcGFzcwogICAgYyA9IGNsaWVudC5nZXRfb3JfY3JlYXRlX2NvbGxlY3Rpb24obm9tLCBtZXRhZGF0YT17Imhuc3c6c3BhY2UiOiAiY29zaW5lIn0sIGVtYmVkZGluZ19mdW5jdGlvbj1Ob25lKQogICAgYy5tb2RpZnkoY29uZmlndXJhdGlvbj17Imhuc3ciOiB7ImVmX3NlYXJjaCI6IDEwMDB9fSkgICAgICMgcmVjaGVyY2hlIHBsdXMgbGFyZ2UsIGRvbmMgcGx1cyBzw7tyZQogICAgZCA9IHRvdXRfbGlyZShjLCBbImRvY3VtZW50cyIsICJtZXRhZGF0YXMiXSkKICAgIGFuY2llbiA9IHtpOiAodCwgbSkgZm9yIGksIHQsIG0gaW4gemlwKGRbImlkcyJdLCBkWyJkb2N1bWVudHMiXSwgZFsibWV0YWRhdGFzIl0pfQogICAgdnVzLCBsb3QsIGVjcml0cyA9IHNldCgpLCBbXSwgMAoKICAgIGRlZiB2aWRlcigpOgogICAgICAgIG5vbmxvY2FsIGVjcml0cwogICAgICAgIGlmIGxvdDoKICAgICAgICAgICAgaWRzLCBkb2NzLCBtZXRhcyA9IG1hcChsaXN0LCB6aXAoKmxvdCkpCiAgICAgICAgICAgIGMudXBzZXJ0KGlkcz1pZHMsIGRvY3VtZW50cz1kb2NzLCBtZXRhZGF0YXM9bWV0YXMsCiAgICAgICAgICAgICAgICAgICAgIGVtYmVkZGluZ3M9bW9kZWxlLmVuY29kZShkb2NzLCBiYXRjaF9zaXplPTY0LCBzaG93X3Byb2dyZXNzX2Jhcj1GYWxzZSkudG9saXN0KCkpCiAgICAgICAgICAgIGVjcml0cyArPSBsZW4obG90KQogICAgICAgICAgICBsb3QuY2xlYXIoKQoKICAgIGZvciBpLCB0ZXh0ZSwgbWV0YSBpbiB2b3VsdToKICAgICAgICB2dXMuYWRkKGkpCiAgICAgICAgaWYgYW5jaWVuLmdldChpKSAhPSAodGV4dGUsIG1ldGEpOgogICAgICAgICAgICBpZiBpIGluIGFuY2llbjogICAgICAgICAgICAgICAgICAgICAjIG3DqXRhZG9ubsOpZXMgcmV0aXLDqWVzIDogcmVwYXJ0aXIgZGUgesOpcm8gcG91ciBjZXQgZXh0cmFpdAogICAgICAgICAgICAgICAgYy5kZWxldGUoaWRzPVtpXSkKICAgICAgICAgICAgbG90LmFwcGVuZCgoaSwgdGV4dGUsIG1ldGEpKQogICAgICAgICAgICBpZiBsZW4obG90KSA+PSBMT1Q6CiAgICAgICAgICAgICAgICB2aWRlcigpCiAgICB2aWRlcigpCiAgICBtb3J0cyA9IFtpIGZvciBpIGluIGFuY2llbiBpZiBpIG5vdCBpbiB2dXNdCiAgICBmb3IgayBpbiByYW5nZSgwLCBsZW4obW9ydHMpLCA1MDAwKToKICAgICAgICBjLmRlbGV0ZShpZHM9bW9ydHNbazprICsgNTAwMF0pCiAgICBwcmludChmIntub219IDoge2MuY291bnQoKX0gZXh0cmFpdHMgKHtlY3JpdHN9IGFqb3V0w6lzIG91IG1vZGlmacOpcywge2xlbihtb3J0cyl9IHJldGlyw6lzKSIpCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIElOREVYLm1rZGlyKGV4aXN0X29rPVRydWUpCiAgICBjbGllbnQgPSBjaHJvbWFkYi5QZXJzaXN0ZW50Q2xpZW50KHBhdGg9c3RyKElOREVYKSkKICAgIHJlZmFpcmUgPSAiLS10b3V0LXJlZmFpcmUiIGluIHN5cy5hcmd2CiAgICBzeW5jaHJvbmlzZXIoY2xpZW50LCAid2lraSIsIGV4dHJhaXRzX3dpa2koKSwgcmVmYWlyZSkKICAgIHN5bmNocm9uaXNlcihjbGllbnQsICJ0ZXh0ZXMiLCBleHRyYWl0c190ZXh0ZXMoKSwgcmVmYWlyZSkKYGBgCgojIyMgYG91dGlscy9jaGVyY2hlci5weWAgOiByZWNoZXJjaGUgcGFyIGxlIHNlbnMKCmBgYHB5dGhvbgojIS91c3IvYmluL2VudiBweXRob24zCiIiIlJlY2hlcmNoZSBwYXIgbGUgc2Vucy4KVXNhZ2UgOiBweXRob24zIG91dGlscy9jaGVyY2hlci5weSAicXVlc3Rpb24iIFstLWRhbnMgd2lraXx0ZXh0ZXNdIFstbiA4XSBbLS1raW5kIGNvbmNlcHRdIFstLXByb2pldCBub21dIiIiCmltcG9ydCBhcmdwYXJzZQppbXBvcnQgY2hyb21hZGIKZnJvbSBzZW50ZW5jZV90cmFuc2Zvcm1lcnMgaW1wb3J0IFNlbnRlbmNlVHJhbnNmb3JtZXIKZnJvbSBjb21tdW4gaW1wb3J0IElOREVYLCBNT0RFTEUsIG5vbV9kZV9jaGFtcAoKYSA9IGFyZ3BhcnNlLkFyZ3VtZW50UGFyc2VyKCkKYS5hZGRfYXJndW1lbnQoInF1ZXN0aW9uIik7IGEuYWRkX2FyZ3VtZW50KCItLWRhbnMiLCBkZWZhdWx0PSJ3aWtpIiwgY2hvaWNlcz1bIndpa2kiLCAidGV4dGVzIl0pCmEuYWRkX2FyZ3VtZW50KCItbiIsIHR5cGU9aW50LCBkZWZhdWx0PTgpOyBhLmFkZF9hcmd1bWVudCgiLS1raW5kIik7IGEuYWRkX2FyZ3VtZW50KCItLXByb2pldCIpCmFyZ3MgPSBhLnBhcnNlX2FyZ3MoKQpjb25kaXRpb25zID0gW2MgZm9yIGMgaW4gKHsia2luZCI6IGFyZ3Mua2luZH0gaWYgYXJncy5raW5kIGVsc2UgTm9uZSwKICAgICAgICAgICAgICAgICAgICAgICAgICB7bm9tX2RlX2NoYW1wKGFyZ3MucHJvamV0KTogVHJ1ZX0gaWYgYXJncy5wcm9qZXQgZWxzZSBOb25lKSBpZiBjXQpvdSA9IE5vbmUgaWYgbm90IGNvbmRpdGlvbnMgZWxzZSBjb25kaXRpb25zWzBdIGlmIGxlbihjb25kaXRpb25zKSA9PSAxIGVsc2UgeyIkYW5kIjogY29uZGl0aW9uc30KYyA9IGNocm9tYWRiLlBlcnNpc3RlbnRDbGllbnQocGF0aD1zdHIoSU5ERVgpKS5nZXRfY29sbGVjdGlvbihhcmdzLmRhbnMsIGVtYmVkZGluZ19mdW5jdGlvbj1Ob25lKQp2ID0gU2VudGVuY2VUcmFuc2Zvcm1lcihNT0RFTEUpLmVuY29kZShbYXJncy5xdWVzdGlvbl0pLnRvbGlzdCgpCnIgPSBjLnF1ZXJ5KHF1ZXJ5X2VtYmVkZGluZ3M9diwgbl9yZXN1bHRzPWFyZ3Mubiwgd2hlcmU9b3UsIGluY2x1ZGU9WyJkb2N1bWVudHMiLCAibWV0YWRhdGFzIiwgImRpc3RhbmNlcyJdKQpmb3IgdGV4dGUsIG0sIGQgaW4gemlwKHJbImRvY3VtZW50cyJdWzBdLCByWyJtZXRhZGF0YXMiXVswXSwgclsiZGlzdGFuY2VzIl1bMF0pOgogICAgcHJpbnQoZiJcbuKAlCB7bVsnc291cmNlJ119ICAocHJveGltaXTDqSB7MSAtIGQ6LjJmfSkiICsgKGYiICBmaWNoZSA6IHttWydmaWNoZSddfSIgaWYgbS5nZXQoImZpY2hlIikgZWxzZSAiIikpCiAgICBwcmludCgiICIuam9pbih0ZXh0ZS5zcGxpdCgpKVs6NjAwXSkKYGBgCgojIyMgYG91dGlscy9jb250cm9sZXIucHlgIDogdsOpcmlmaWUgbGUgd2lraSBldCBmYWl0IGxlIGNhdGFsb2d1ZQoKYGBgcHl0aG9uCiMhL3Vzci9iaW4vZW52IHB5dGhvbjMKIiIiQ29udHLDtGxlIGxhIGNvaMOpcmVuY2UgZHUgd2lraSBldCByw6lnw6luw6hyZSB3aWtpL2luZGV4Lm1kIChsZSBjYXRhbG9ndWUsIGphbWFpcyDDqWNyaXQgw6AgbGEgbWFpbikuClVzYWdlIDogcHl0aG9uMyBvdXRpbHMvY29udHJvbGVyLnB5IiIiCmltcG9ydCByZQpmcm9tIGNvbW11biBpbXBvcnQgQkFCRUwsIFdJS0ksIERPU1NJRVJTX1dJS0ksIGZpY2hlcwoKT1JJR0lORVMgPSB7InJlZmVyZW5jZSI6IHsiaW1wb3J0ZWQiLCAiYW5hbHlzaXMiLCAic2Vjb25kYXJ5In0sCiAgICAgICAgICAgICJzb3VyY2UiOiB7InNlbGYiLCAic2hhcmVkIiwgImV4dGVybmFsIn0sCiAgICAgICAgICAgICJjb25jZXB0IjogeyJzZWxmIiwgImV4dGVybmFsIiwgImNvbGxhYm9yYXRpdmUifSwKICAgICAgICAgICAgInRoZXNpcyI6IHsic2VsZiIsICJleHRlcm5hbCIsICJjb2xsYWJvcmF0aXZlIn19ClRZUEVTID0gewogICAgInJlZmVyZW5jZSI6IHsiYXJ0aWNsZSIsICJib29rIiwgImNoYXB0ZXIiLCAiZGlzc2VydGF0aW9uIiwgImNhdGFsb2d1ZSIsICJpbnRlcnZpZXciLCAid2ViX3BhZ2UiLAogICAgICAgICAgICAgICAgICAiYXJ0d29yayIsICJpbWFnZV9zZXQiLCAiZmlsbSIsICJhdWRpbyIsICJvdGhlciJ9LAogICAgInNvdXJjZSI6IHsicHVibGljYXRpb24iLCAidHJhbnNsYXRpb24iLCAicmVzZWFyY2hfbm90ZXMiLCAidGVhY2hpbmciLCAiYXJ0d29yayIsICJhcnRpc3RpY19wcm9qZWN0IiwKICAgICAgICAgICAgICAgImFyY2hpdmUiLCAiaW1hZ2Vfc2V0IiwgInRyYW5zY3JpcHQiLCAiY29ycmVzcG9uZGVuY2UiLCAib3RoZXIifSwKICAgICJlbnRpdHkiOiB7InBlcnNvbiIsICJjb2xsZWN0aXZlIiwgIndvcmsiLCAicGxhY2UiLCAiZXZlbnQiLCAiaW5zdGl0dXRpb24ifSwKfQpMSUVOID0gcmUuY29tcGlsZShyIlxbW15cXV0qXF1cKChbXikjXStcLm1kKVwpIikKCnRvdXRlcyA9IGxpc3QoZmljaGVzKCkpCmNvbm51cyA9IHtwLnJlc29sdmUoKSBmb3IgcCwgXywgXyBpbiB0b3V0ZXN9CmpvdXJuYWwgPSAoV0lLSSAvICJsb2cubWQiKS5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04IikgaWYgKFdJS0kgLyAibG9nLm1kIikuZXhpc3RzKCkgZWxzZSAiIgpmYXV0ZXMsIGNpYmxlcywgY2F0YWxvZ3VlID0gW10sIHNldCgpLCB7fQpmb3IgcCwgZm0sIGNvcnBzIGluIHRvdXRlczoKICAgIHMgPSBwLnN0ZW0KICAgIGRlZiBmYXV0ZSh0KTogZmF1dGVzLmFwcGVuZChmIlt7c31dIHt0fSIpCiAgICBpZiAiX2VycmV1ciIgaW4gZm06CiAgICAgICAgZmF1dGUoZm1bIl9lcnJldXIiXSk7IGNvbnRpbnVlCiAgICBraW5kID0gZm0uZ2V0KCJraW5kIikKICAgIGlmIGtpbmQgbm90IGluIERPU1NJRVJTX1dJS0k6CiAgICAgICAgZmF1dGUoZiJraW5kIGluY29ubnUgOiB7a2luZCFyfSIpOyBjb250aW51ZQogICAgaWYgcC5wYXJlbnQubmFtZSAhPSBET1NTSUVSU19XSUtJW2tpbmRdOgogICAgICAgIGZhdXRlKGYidW5lIGZpY2hlIHtraW5kfSB2YSBkYW5zIHdpa2kve0RPU1NJRVJTX1dJS0lba2luZF19LyIpCiAgICBpZiBmbS5nZXQoImlkIikgIT0gczoKICAgICAgICBmYXV0ZSgiaWQgZGlmZsOpcmVudCBkdSBub20gZGUgZmljaGllciIpCiAgICBmb3IgY2hhbXAgaW4gKCJ0aXRsZSIsICJkYXRlX2FkZGVkIik6CiAgICAgICAgaWYgbm90IGZtLmdldChjaGFtcCk6CiAgICAgICAgICAgIGZhdXRlKGYiY2hhbXAgbWFucXVhbnQgOiB7Y2hhbXB9IikKICAgIGlmIGtpbmQgaW4gT1JJR0lORVMgYW5kIGZtLmdldCgib3JpZ2luIikgbm90IGluIE9SSUdJTkVTW2tpbmRdOgogICAgICAgIGZhdXRlKGYib3JpZ2luIGludmFsaWRlIDoge2ZtLmdldCgnb3JpZ2luJykhcn0iKQogICAgaWYga2luZCBpbiBUWVBFUyBhbmQgZm0uZ2V0KCJ0eXBlIikgbm90IGluIFRZUEVTW2tpbmRdOgogICAgICAgIGZhdXRlKGYidHlwZSBob3JzIGxpc3RlIDoge2ZtLmdldCgndHlwZScpIXJ9IikKICAgIGZvciBjaGVtaW4gaW4gKGZtLmdldCgiZmlsZXMiKSBvciBbXSkgKyAoZm0uZ2V0KCJ0ZXh0cyIpIG9yIFtdKToKICAgICAgICBpZiBub3QgKEJBQkVMIC8gY2hlbWluKS5leGlzdHMoKToKICAgICAgICAgICAgZmF1dGUoZiJmaWNoaWVyIGludHJvdXZhYmxlIDoge2NoZW1pbn0iKQogICAgZm9yIGNpYmxlIGluIExJRU4uZmluZGFsbChjb3Jwcyk6CiAgICAgICAgciA9IChwLnBhcmVudCAvIGNpYmxlLnJlcGxhY2UoIiUyMCIsICIgIikpLnJlc29sdmUoKQogICAgICAgIGlmIHIuaXNfcmVsYXRpdmVfdG8oV0lLSS5yZXNvbHZlKCkpOgogICAgICAgICAgICBpZiByIGluIGNvbm51czoKICAgICAgICAgICAgICAgIGlmIHIgIT0gcC5yZXNvbHZlKCk6CiAgICAgICAgICAgICAgICAgICAgY2libGVzLmFkZChyKQogICAgICAgICAgICBlbHNlOgogICAgICAgICAgICAgICAgZmF1dGUoZiJsaWVuIGNhc3PDqSA6IHtjaWJsZX0iKQogICAgaWYgcyBub3QgaW4gam91cm5hbDoKICAgICAgICBmYXV0ZSgiYXVjdW5lIGVudHLDqWUgZGFucyB3aWtpL2xvZy5tZCIpCiAgICBjYXRhbG9ndWUuc2V0ZGVmYXVsdChraW5kLCBbXSkuYXBwZW5kKChzdHIoZm0uZ2V0KCJ0aXRsZSIsIHMpKSwgcCwgZm0pKQoKbGlnbmVzID0gWyIjIENhdGFsb2d1ZSBkdSB3aWtpIiwgIiIsICJGaWNoaWVyIGZhYnJpcXXDqSBwYXIgb3V0aWxzL2NvbnRyb2xlci5weS4gTmUgcGFzIGxlIG1vZGlmaWVyIMOgIGxhIG1haW4uIiwgIiJdCmZvciBraW5kIGluIERPU1NJRVJTX1dJS0k6CiAgICBpZiBraW5kIGluIGNhdGFsb2d1ZToKICAgICAgICBsaWduZXMgKz0gW2YiIyMge2tpbmR9ICh7bGVuKGNhdGFsb2d1ZVtraW5kXSl9KSIsICIiXQogICAgICAgIGZvciB0aXRyZSwgcCwgZm0gaW4gc29ydGVkKGNhdGFsb2d1ZVtraW5kXSwga2V5PWxhbWJkYSB4OiB4WzBdLmxvd2VyKCkpOgogICAgICAgICAgICBpbmZvcyA9ICIgwrcgIi5qb2luKHN0cih4KSBmb3IgeCBpbiAoZm0uZ2V0KCJ0eXBlIiksIGZtLmdldCgib3JpZ2luIiksICIsICIuam9pbihmbS5nZXQoInRoZW1lcyIpIG9yIFtdKSkgaWYgeCkKICAgICAgICAgICAgbGlnbmVzLmFwcGVuZChmIi0gW3t0aXRyZX1dKHtwLnJlbGF0aXZlX3RvKFdJS0kpfSkg4oCUIHtpbmZvc30iKQogICAgICAgIGxpZ25lcy5hcHBlbmQoIiIpCmNhdGFsb2d1ZV9tZCA9IFdJS0kgLyAiaW5kZXgubWQiCmlmIGNhdGFsb2d1ZV9tZC5leGlzdHMoKSBhbmQgIkZpY2hpZXIgZmFicmlxdcOpIHBhciBvdXRpbHMvY29udHJvbGVyLnB5IiBub3QgaW4gY2F0YWxvZ3VlX21kLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiLCBlcnJvcnM9InJlcGxhY2UiKToKICAgIHByaW50KCJBVFRFTlRJT04gOiB3aWtpL2luZGV4Lm1kIG4nYSBwYXMgw6l0w6kgZmFicmlxdcOpIHBhciBjZSBwcm9ncmFtbWUuIElsIG4nZXN0IHBhcyDDqWNyYXPDqSA7IGxlIGTDqXBsYWNlciBkJ2Fib3JkLiIpCmVsc2U6CiAgICBjYXRhbG9ndWVfbWQud3JpdGVfdGV4dCgiXG4iLmpvaW4obGlnbmVzKSwgZW5jb2Rpbmc9InV0Zi04IikKc2V1bGVzID0gW3Auc3RlbSBmb3IgcCwgZm0sIF8gaW4gdG91dGVzIGlmIHAucmVzb2x2ZSgpIG5vdCBpbiBjaWJsZXNdCnByaW50KGYie2xlbih0b3V0ZXMpfSBmaWNoZXMgOyB7bGVuKGZhdXRlcyl9IGZhdXRlKHMpIDsge2xlbihzZXVsZXMpfSBmaWNoZShzKSBxdSdhdWN1bmUgYXV0cmUgbmUgY2l0ZSIpCmZvciBmIGluIGZhdXRlczoKICAgIHByaW50KCIgICIsIGYpCmlmIHNldWxlczoKICAgIHByaW50KCLDgCByZWxpZXIgOiIsICIsICIuam9pbihzZXVsZXNbOjMwXSkpCgojIGRvY3VtZW50cyBkZSBzb3VyY2VzLyBxdSdhdWN1bmUgZmljaGUgbmUgZMOpY3JpdCBlbmNvcmUKZGVjcml0cyA9IHtzdHIoYykgZm9yIF8sIGZtLCBfIGluIHRvdXRlcyBmb3IgY2hhbXAgaW4gKCJmaWxlcyIsICJ0ZXh0cyIpIGZvciBjIGluIChmbS5nZXQoY2hhbXApIG9yIFtdKX0KYV9maWNoZXIgPSBbXQpmb3IgZiBpbiBzb3J0ZWQoKEJBQkVMIC8gInNvdXJjZXMiKS5yZ2xvYigiKiIpKToKICAgIGlmIG5vdCBmLmlzX2ZpbGUoKSBvciBmLm5hbWUuc3RhcnRzd2l0aCgiLiIpOgogICAgICAgIGNvbnRpbnVlCiAgICBpZiBmLnN1ZmZpeC5sb3dlcigpID09ICIubWQiIGFuZCBmLndpdGhfc3VmZml4KCIiKS5pc19maWxlKCk6CiAgICAgICAgY29udGludWUgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgZGVzY3JpcHRpb24gZCd1bmUgaW1hZ2UgOiBlbGxlIGFjY29tcGFnbmUgbCdpbWFnZQogICAgY2hlbWluID0gc3RyKGYucmVsYXRpdmVfdG8oQkFCRUwpKQogICAgaWYgY2hlbWluIG5vdCBpbiBkZWNyaXRzOgogICAgICAgIGFfZmljaGVyLmFwcGVuZChjaGVtaW4pCihCQUJFTCAvICJqb3VybmFsIikubWtkaXIoZXhpc3Rfb2s9VHJ1ZSkKKEJBQkVMIC8gImpvdXJuYWwiIC8gImFfZmljaGVyLnR4dCIpLndyaXRlX3RleHQoIlxuIi5qb2luKGFfZmljaGVyKSwgZW5jb2Rpbmc9InV0Zi04IikKcHJpbnQoZiJ7bGVuKGFfZmljaGVyKX0gZG9jdW1lbnQocykgc2FucyBmaWNoZSAobGlzdGUgOiBqb3VybmFsL2FfZmljaGVyLnR4dCkiKQpgYGAKCiMjIyBgb3V0aWxzL2Vwcm91dmVyLnB5YCA6IMOpcHJvdXZlIGxhIHJlY2hlcmNoZQoKYGBgcHl0aG9uCiMhL3Vzci9iaW4vZW52IHB5dGhvbjMKIiIiw4lwcm91dmUgbGEgcmVjaGVyY2hlIDogdGlyZSBkZXMgcGFzc2FnZXMgYXUgbWlsaWV1IGRlcyBkb2N1bWVudHMgZXQgdsOpcmlmaWUgcXVlIGwnaW5kZXggbGVzIHJldHJvdXZlLgpVc2FnZSA6IHB5dGhvbjMgb3V0aWxzL2Vwcm91dmVyLnB5IFstbiAxMDBdICAgKMOgIGxhbmNlciBhcHLDqHMgdG91dCBjaGFuZ2VtZW50IGRlIHLDqWdsYWdlKSIiIgppbXBvcnQgcmFuZG9tLCBzeXMKaW1wb3J0IGNocm9tYWRiCmZyb20gc2VudGVuY2VfdHJhbnNmb3JtZXJzIGltcG9ydCBTZW50ZW5jZVRyYW5zZm9ybWVyCmZyb20gY29tbXVuIGltcG9ydCBJTkRFWCwgTU9ERUxFLCB0b3V0X2xpcmUKCm4gPSBpbnQoc3lzLmFyZ3Zbc3lzLmFyZ3YuaW5kZXgoIi1uIikgKyAxXSkgaWYgIi1uIiBpbiBzeXMuYXJndiBlbHNlIDEwMApjID0gY2hyb21hZGIuUGVyc2lzdGVudENsaWVudChwYXRoPXN0cihJTkRFWCkpLmdldF9jb2xsZWN0aW9uKCJ0ZXh0ZXMiLCBlbWJlZGRpbmdfZnVuY3Rpb249Tm9uZSkKZCA9IHRvdXRfbGlyZShjLCBbImRvY3VtZW50cyIsICJtZXRhZGF0YXMiXSkKcm5nID0gcmFuZG9tLlJhbmRvbSgxKQpjYXMgPSBbKHQuc3BsaXQoKSwgbVsic291cmNlIl0pIGZvciB0LCBtIGluIHppcChkWyJkb2N1bWVudHMiXSwgZFsibWV0YWRhdGFzIl0pIGlmIGxlbih0LnNwbGl0KCkpID49IDYwXQpybmcuc2h1ZmZsZShjYXMpCmNhcyA9IGNhc1s6bl0KaWYgbm90IGNhczoKICAgIHN5cy5leGl0KCJQYXMgZW5jb3JlIGFzc2V6IGRlIHRleHRlIHBvdXIgdW4gZXNzYWkuIikKbW9kZWxlID0gU2VudGVuY2VUcmFuc2Zvcm1lcihNT0RFTEUpCm1vZGVsZS5tYXhfc2VxX2xlbmd0aCA9IDI1NgpwYXNzYWdlID0gZG9jdW1lbnQgPSAwCmZvciBtb3RzLCBzb3VyY2UgaW4gY2FzOgogICAgaSA9IHJuZy5yYW5kcmFuZ2UoMTAsIGxlbihtb3RzKSAtIDMwKQogICAgcXVlc3Rpb24gPSAiICIuam9pbihtb3RzW2k6aSArIDI1XSkKICAgIHIgPSBjLnF1ZXJ5KHF1ZXJ5X2VtYmVkZGluZ3M9bW9kZWxlLmVuY29kZShbcXVlc3Rpb25dKS50b2xpc3QoKSwgbl9yZXN1bHRzPTEwLCBpbmNsdWRlPVsiZG9jdW1lbnRzIiwgIm1ldGFkYXRhcyJdKQogICAgY2xlID0gIiAiLmpvaW4obW90c1tpICsgODppICsgMTZdKQogICAgcGFzc2FnZSArPSBhbnkoY2xlIGluICIgIi5qb2luKHQuc3BsaXQoKSkgZm9yIHQgaW4gclsiZG9jdW1lbnRzIl1bMF0pCiAgICBkb2N1bWVudCArPSBhbnkobVsic291cmNlIl0gPT0gc291cmNlIGZvciBtIGluIHJbIm1ldGFkYXRhcyJdWzBdKQpwcmludChmIntsZW4oY2FzKX0gZXNzYWlzIDogcGFzc2FnZSByZXRyb3V2w6kgezEwMCAqIHBhc3NhZ2UgLyBsZW4oY2FzKTouMGZ9ICUsIGJvbiBkb2N1bWVudCB7MTAwICogZG9jdW1lbnQgLyBsZW4oY2FzKTouMGZ9ICUiKQpgYGAK"), c => c.charCodeAt(0));
+const texte = new TextDecoder().decode(octets);
+const etat = document.getElementById('etat');
+const dire = m => { etat.textContent = m; };
+const dansClaude = !!(window.claude && window.claude.use);
+const capacite = dansClaude ? window.claude.use('downloads') : Promise.resolve(null);
+document.getElementById('telecharger').addEventListener('click', async () => {
+  if (dansClaude) {
+    const d = await capacite;
+    if (!d) { dire("Le téléchargement n'est pas possible ici. Utilisez « Copier le .md »."); return; }
+    try { await d.save({filename: 'guide_Babel.md', data: texte}); dire('Fichier guide_Babel.md enregistré.'); }
+    catch (e) { dire(e && e.code === 'declined' ? 'Téléchargement annulé.' : "Échec du téléchargement. Utilisez « Copier le .md »."); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([octets], {type: 'text/markdown;charset=utf-8'}));
+  a.download = 'guide_Babel.md';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  dire('Fichier guide_Babel.md téléchargé.');
+});
+async function copier(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } }
+document.getElementById('copier').addEventListener('click', async () => {
+  dire(await copier(texte) ? 'Guide copié. Collez-le dans un fichier nommé guide_Babel.md.' : 'La copie a été refusée par le navigateur.');
+});
+document.querySelectorAll('main pre').forEach(pre => {
+  const bloc = document.createElement('div'); bloc.className = 'bloc';
+  pre.before(bloc); bloc.appendChild(pre);
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copier';
+  b.addEventListener('click', async () => {
+    b.textContent = await copier(pre.innerText) ? 'Copié' : 'Refusé';
+    setTimeout(() => { b.textContent = 'Copier'; }, 1500);
+  });
+  bloc.appendChild(b);
+});
+if (matchMedia('(max-width:820px)').matches) document.getElementById('plan').open = false;
+</script>
+</body>
+</html>
