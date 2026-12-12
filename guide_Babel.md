@@ -316,6 +316,17 @@ Toutes commencent par `babel:`. C'est ce mot qui dit à Claude d'utiliser Babel 
 | `babel: …` | réponse tirée de Babel, avec les fiches utilisées |
 | `babel: ciao` | compte rendu, mise à jour, points en suspens |
 
+## Interroger les textes (le RAG)
+
+Vous n'avez pas besoin de nommer le RAG : Claude consulte les fiches, puis cherche par le sens. Pour interroger le RAG directement, demandez de chercher **dans les textes**.
+
+| Vous voulez | Vous dites |
+|---|---|
+| des passages sur un thème, même sans les mots | « babel: cherche dans les textes, par le sens, ce qui parle de la lenteur du geste » |
+| un terme ou un nom exact | « babel: cherche le mot "disponibilité" dans les textes » |
+| ce que les fiches en disent déjà | « babel: d'après les fiches, que savons-nous de ce concept ? » |
+| des citations à reprendre | « babel: donne les passages exacts, avec le document » |
+
 ## Exemples de demandes
 
 Vous parlez normalement, après le mot `babel:`. Claude choisit les outils. Les exemples qui suivent combinent le sens (l'index) et la structure (les fiches et leurs liens).
