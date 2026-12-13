@@ -129,10 +129,13 @@ votre dossier racine/
     ├── textes/               versions texte des documents        CLAUDE
     ├── wiki/                                                     CLAUDE
     │   ├── index.md          le catalogue
+    │   ├── carte.md          les concepts et leurs résumés
+    │   ├── citations.md      qui renvoie à qui
     │   ├── log.md            journal des ajouts
     │   ├── sources/          une fiche par document
     │   ├── concepts/         idées et thèses
     │   └── entities/         personnes, œuvres, lieux
+    ├── ecartes.md            les fichiers non fichés, et pourquoi    CLAUDE
     ├── outils/               les programmes                      CLAUDE
     ├── index_semantique/     l'index (on n'y touche pas)         CLAUDE
     ├── journal/              compte rendu des séances            CLAUDE
@@ -190,6 +193,8 @@ C'est le fichier le plus important. **Vous n'avez jamais à l'ouvrir ni à y éc
 
 Les règles s'enrichissent avec l'usage : quand **VOUS** corrigez Claude ou exprimez une préférence, demandez-lui d'en faire une règle, et c'est lui qui l'inscrit.
 
+Claude ne se contente pas de promettre qu'il suit les règles d'ingestion : un petit programme, installé avec Babel, note ce qu'il a réellement ouvert et cherché, et tant qu'une étape manque, il signale la fiche comme incomplète. Il prouve que le travail a été fait, non qu'il a été bien fait : le jugement reste le vôtre.
+
 # 3. Installation, pas à pas
 
 Suivez les sept étapes dans l'ordre. Ne passez à la suivante que lorsque la précédente est finie.
@@ -246,7 +251,7 @@ Babel
 
 ## Étape 4 — installer les outils
 
-Dans l'onglet **Code**, envoyer le message 1. Claude installe les outils, crée les autres dossiers et les programmes, puis vérifie. Lisez chaque demande avant de l'accepter. Si le Mac demande votre mot de passe, vous seul le tapez.
+Dans l'onglet **Code**, envoyer le message 1. Claude installe les outils, crée les autres dossiers et les programmes, puis vérifie. Quand c'est fini, ouvrez une nouvelle conversation : le contrôle des règles ne s'active qu'à ce moment. Lisez chaque demande avant de l'accepter. Si le Mac demande votre mot de passe, vous seul le tapez.
 
 **Message 1**
 
@@ -316,20 +321,9 @@ Toutes commencent par `babel:`. C'est ce mot qui dit à Claude d'utiliser Babel 
 | `babel: …` | réponse tirée de Babel, avec les fiches utilisées |
 | `babel: ciao` | compte rendu, mise à jour, points en suspens |
 
-## Interroger les textes (le RAG)
-
-Vous n'avez pas besoin de nommer le RAG : Claude consulte les fiches, puis cherche par le sens. Pour interroger le RAG directement, demandez de chercher **dans les textes**.
-
-| Vous voulez | Vous dites |
-|---|---|
-| des passages sur un thème, même sans les mots | « babel: cherche dans les textes, par le sens, ce qui parle de la lenteur du geste » |
-| un terme ou un nom exact | « babel: cherche le mot "disponibilité" dans les textes » |
-| ce que les fiches en disent déjà | « babel: d'après les fiches, que savons-nous de ce concept ? » |
-| des citations à reprendre | « babel: donne les passages exacts, avec le document » |
-
 ## Exemples de demandes
 
-Vous parlez normalement, après le mot `babel:`. Claude choisit les outils. Les exemples qui suivent combinent le sens (l'index) et la structure (les fiches et leurs liens).
+Vous parlez normalement, après le mot `babel:`. Claude choisit les outils selon la nature de la question : les fiches et leurs liens pour ce qui a été compris ; le RAG, la recherche par le sens dans les textes, pour retrouver, par exemple, un thème dans des passages dont on ne connaît ni les mots exacts ni le document, ou pour mettre en relation des textes qui ne se citent pas ; souvent les deux. Claude s'en sert aussi quand il écrit les fiches, pour trouver les rapprochements.
 
 **Retrouver**
 
@@ -429,7 +423,7 @@ l'écriture.
 
 ## 6.1 Installation
 
-**Toutes les commandes se lancent depuis le dossier racine**, et désignent Babel par `Babel/…`. Rien, en dehors de `Babel`, ne doit être créé, modifié ou déplacé, à la seule exception des lignes ajoutées au `CLAUDE.md` de la racine après accord.
+**Toutes les commandes se lancent depuis le dossier racine**, et désignent Babel par `Babel/…`. Rien, en dehors de `Babel`, ne doit être créé, modifié ou déplacé, à deux exceptions, après accord : les lignes ajoutées au `CLAUDE.md` de la racine, et le branchement du contrôle dans `.claude/settings.json` de la racine.
 
 1. Outils de base. Vérifier Homebrew (sinon guider son installation depuis brew.sh ; il demande le mot de passe, que seule la personne tape), puis :
 
@@ -455,7 +449,7 @@ Ces numéros de version sont ceux qui ont été essayés. N'en changer qu'en rel
 mkdir -p Babel/sources/{moi,autres} Babel/{textes,outils,journal} Babel/wiki/{sources,concepts,entities}
 ```
 
-4. Écrire dans `Babel/outils/` les six programmes de la section 6.8, à l'identique.
+4. Écrire dans `Babel/outils/` les sept programmes de la section 6.8, à l'identique.
 5. Créer `Babel/CLAUDE.md` (modèle 6.2), `Babel/wiki/log.md` (un titre), `Babel/a_trouver.md` (un titre).
 6. Proposer d'ajouter au `CLAUDE.md` de la racine (le créer s'il n'existe pas) les lignes ci-dessous, et attendre l'accord :
 
@@ -465,6 +459,13 @@ Pour tout message commençant par « babel: », lire Babel/CLAUDE.md et le suivr
 ```
 
 7. Vérifier : créer une courte note d'essai dans `Babel/sources/moi`, lancer les programmes `extraire.py`, `indexer.py`, `chercher.py`, `controler.py`, puis supprimer la note d'essai et réindexer. La première indexation télécharge le modèle (environ 500 Mo) : demander l'accord.
+8. Brancher le contrôle du protocole : dire à la personne que cela ajoute trois « hooks » (des commandes que Claude Code lance de lui-même) au fichier `.claude/settings.json` du dossier racine, sans toucher au reste, et attendre son accord. Puis :
+
+```bash
+Babel/.venv/bin/python Babel/outils/ingerer.py installer
+```
+
+   Lui dire d'ouvrir une nouvelle conversation : le contrôle n'agit qu'à partir de là.
 
 ## 6.2 Modèle de `Babel/CLAUDE.md`
 
@@ -495,10 +496,16 @@ champs de recherche, projets en cours.]
 Babel/.venv/bin/python Babel/outils/extraire.py
 Babel/.venv/bin/python Babel/outils/indexer.py
 Babel/.venv/bin/python Babel/outils/controler.py
-Babel/.venv/bin/python Babel/outils/chercher.py "question" [--dans textes]
+Babel/.venv/bin/python Babel/outils/chercher.py "idée 1" "idée 2" [--dans wiki|textes] [--sauf nom-du-document]
+Babel/.venv/bin/python Babel/outils/ingerer.py debut|chercher|etat|fin|suspendre|abandon nom-de-la-fiche
 
-## Fiches : une par document, sans exception
-Nom du fichier : année-auteur-titre-court.md, identique au champ id.
+## Fiches : une par document
+Tout document de sources/ a sa fiche, ou figure dans Babel/ecartes.md avec la raison, une ligne
+par fichier : « - sources/autres/nom.pdf — fichier vide ».
+Nom du fichier, identique au champ id : année-auteur-titre-court.md pour un document ; le nom de
+l'idée pour un concept (ecologie-attention.md) ; these- et l'énoncé abrégé pour une thèse.
+Auteur inconnu : authors: ["inconnu"] ; dans sources/moi, demander à la personne si le texte est
+d'elle. Image : auteur et provenance d'après son fichier compagnon ; ce qu'il ignore est dit inconnu.
 
 En-tête à remplir :
 ---
@@ -541,9 +548,13 @@ type (forme), listes fermées :
 - entity : person, collective, work, place, event, institution
 - concept, thesis : pas de type
 
+resume : une ligne (300 caractères au plus), obligatoire pour concept et thèse, tenue à jour ;
+c'est elle qui compose la carte (wiki/carte.md).
+
 Corps :
 - document : ## Source (liens), ## Argument, ## Passages (citations exactes, pages),
-  ## Portée, ## Liens
+  ## Portée, ## Liens, et ## Concepts seulement si aucun concept n'est relié (dire pourquoi).
+  Sans pagination, situer un passage par sa section ou son début de paragraphe.
 - concept, thèse : ## Définition, ## Développement, ## Sources, ## Relations, et
   ## Rapport à mon travail si origin: external
 - entité : repères datés, œuvres, documents et images liés
@@ -576,12 +587,123 @@ Introuvable : le noter dans Babel/a_trouver.md et me le rappeler.
 - Le détail est dans Babel/guide_Babel.md, partie 6 : le relire en cas de doute.
 
 ## Ingérer un document (toutes les étapes, dans la même séance)
-1. extraire.py
-2. Lire le document. Écrire la fiche dans Babel/wiki/sources/ avec ses liens ;
-3. Créer ou compléter les fiches concept, thèse, entité que cela appelle.
-4. Ajouter une entrée à Babel/wiki/log.md.
-5. indexer.py
-6. controler.py, et corriger ce qu'il signale.
+
+Principe : un document entre dans Babel quand il est lu, compris dans ses propres termes,
+confronté à tous les concepts du wiki, relié dans les deux sens, et que la trace en est écrite.
+Les documents se rencontrent dans les concepts : c'est par eux que passe le croisement.
+
+A. Préparer
+0. Ouvrir le contrôle : ingerer.py debut nom-de-la-fiche Babel/textes/… (chemin du texte depuis le
+   dossier racine). Pour un fichier à extraire, faire l'étape 2 d'abord. Lire le texte, la carte et
+   les fiches avec l'outil Read, et non par une commande : seul Read laisse une trace.
+1. Identifier. Partir de journal/a_ficher.txt (fait par controler.py). Chercher dans le catalogue
+   et dans le rapport de extraire.py si le document est déjà là :
+   - même texte sous un autre format ou un autre nom : une seule fiche, qui liste tous les fichiers ;
+   - autre édition, traduction, version revue : une fiche à part, reliée à la première.
+2. Extraire. extraire.py. Un scan : proposer une reconnaissance de texte, avec accord. Une image :
+   écrire d'abord son fichier de description. Un son, un film : d'abord la transcription, avec les
+   repères de temps.
+3. Contrôler, sur le document lui-même et non sur le nom du fichier : bon document, complet,
+   lisible ; auteur, titre, date, pagination.
+   - Autre contenu que celui annoncé, ou fichier vide : ne pas ficher sous le titre annoncé. Si le
+     contenu réel sert, le ficher sous sa vraie identité. Noter le manque dans a_trouver.md et le
+     dire à la personne. Un fichier qui ne sera pas fiché va dans ecartes.md, avec la raison
+     (ingerer.py abandon).
+   - Document partiel (extrait, résumé) : le ficher, en le disant dans la section Source, et noter
+     le texte complet dans a_trouver.md.
+4. indexer.py.
+
+B. Comprendre, avant de regarder le wiki
+5. Lire le document en entier, un document à la fois. Un livre se lit par parties, en notant
+   les pages.
+6. En tirer, dans ses propres termes :
+   - sa thèse principale et ses arguments ;
+   - ses concepts : nom, définition en une phrase, ce qu'il en affirme ;
+   - ses thèses : affirmations contestables ;
+   - les personnes, œuvres, lieux qui y comptent ;
+   - les références qu'il cite et sur lesquelles il s'appuie ;
+   - quelques passages citables, avec la page.
+   Distinguer ce que l'auteur soutient de ce qu'il rapporte d'autrui. Écrire ces notes, avant
+   d'ouvrir la carte, dans journal/ingestion/nom-de-la-fiche.notes.md (outil Write) : on comprend
+   le document avant de le ranger. La carte reste fermée tant que ces notes manquent.
+
+C. Confronter
+7. Lire en entier la carte des concepts et des thèses (wiki/carte.md). Pour chaque concept et
+   chaque thèse tirés à l'étape 6, dire s'il est :
+   - le même qu'une fiche existante, éventuellement sous un autre nom ;
+   - voisin : il la précise, la nuance, la contredit ou la déplace ;
+   - nouveau.
+   Regarder en particulier les thèses de la personne (origin: self).
+8. Ouvrir les fiches de concept et de thèse touchées. Par leurs sources, atteindre les documents
+   qui portent la même idée ; ouvrir ceux avec qui le nouveau document s'accorde ou s'oppose.
+9. Chercher par le sens ce que les concepts ne couvrent pas encore : ingerer.py chercher
+   nom-de-la-fiche "…" "…", avec les concepts nouveaux et les formulations clés du document (trois
+   au moins) ; la commande cherche dans les fiches et les textes et écarte le document. Formuler aussi les positions opposées
+   avec leurs propres mots. Lire les passages rendus ; ouvrir les documents qui touchent l'idée.
+   Un autre document qui porte le même concept nouveau en fait un concept à créer.
+10. Chercher par les mots, dans les fiches et dans les textes : le nom de l'auteur, le titre, les
+    personnes et les références citées, avec l'outil Grep sur Babel/. Une entité qui existe déjà est complétée, pas recréée.
+
+D. Écrire
+11. La fiche du document : en-tête complet (kind selon le dossier, origin, type, resume, rights,
+    files, texts) ; argument fidèle ; passages exacts, vérifiés dans le texte, avec la page ;
+    portée ; liens, chacun portant sa relation dans la phrase. Ce que Claude ajoute (analogie,
+    rapprochement, lecture) est dit comme tel.
+12. Les concepts et les thèses. Un rattachement ne s'écrit que si la relation se nomme (instancie,
+    précise, contredit, précède…) et s'appuie sur un passage. Une parenté de vocabulaire ne suffit
+    pas : dans le doute, pas de lien.
+    - le même : ajouter le document aux sources, affiner la définition s'il apporte une précision ;
+    - voisin : écrire la nuance ou l'objection dans la fiche existante, sans effacer les positions
+      déjà notées ; une contradiction s'écrit dans les deux fiches ;
+    - nouveau : créer la fiche s'il porte un nom réutilisable et revient dans au moins deux
+      documents, ou s'il sert le travail de la personne ; sinon le garder comme candidat dans la
+      fiche du document et dans log.md.
+    Avant de classer une idée origin: self, vérifier qu'elle n'est pas déjà chez un autre auteur de
+    Babel ; avant de la classer external, vérifier qu'elle n'est pas déjà dans sources/moi.
+    Tenir à jour le champ resume de chaque fiche touchée : la carte doit rester vraie.
+13. Les entités : une fiche pour une personne, une œuvre, un lieu qui revient dans au moins deux
+    documents, ou qui est au centre de celui-ci ou du travail de la personne. L'auteur d'une lettre ou d'un
+    entretien de sources/moi est au centre : il a sa fiche.
+14. Les liens dans l'autre sens : entre un document et un concept ou une thèse, et entre concepts.
+    Entre deux documents, ne pas ajouter de retour à la main : controler.py les liste dans
+    wiki/citations.md. Un document sans aucun concept dit pourquoi, sous « ## Concepts ».
+15. indexer.py et controler.py (qui refait la carte), puis refaire les étapes 7 à 10 pour chaque concept ou thèse créé ou remanié en
+    profondeur : il peut toucher d'autres fiches que le document.
+16. La trace dans wiki/log.md : fiches créées, modifiées, examinées et écartées, candidats,
+    doutes. Les références manquantes qui comptent dans a_trouver.md ; clore l'entrée si le
+    document y figurait.
+
+E. Terminer
+   Avant tout, relire la fiche contre le document : chaque affirmation, chaque citation et sa page,
+   auteur, titre et date. Ce qui ne peut pas être vérifié est retiré ou dit comme tel.
+17. indexer.py, puis controler.py, et corriger : aucune faute, aucun lien sans retour, aucun
+    document rattaché à aucun concept sans raison dite dans sa fiche.
+18. Dire à la personne en quelques lignes : ce que le document apporte ; ce qu'il contredit, en
+    premier lieu ses propres thèses ; ce qui reste douteux ; ce qu'elle doit trancher (origine
+    d'une idée, concept créé, document fautif). Si Babel/travaux existe, signaler un texte en
+    cours que le document touche, sans le modifier.
+Un document n'est fait qu'à la fin de l'étape 17 et après « ingerer.py fin nom-de-la-fiche », qui
+vérifie les traces. Montrer à la personne ce que la commande affiche, sans le résumer. Si un point
+est NON, faire le travail manquant. Ne jamais modifier journal/ingestion/*.json ni les traces, ni
+le programme, ni le branchement, pour obtenir un oui. Ouvrage lu sur plusieurs séances :
+ingerer.py suspendre, puis debut pour reprendre.
+
+F. Cas particuliers
+- Fonds initial : commencer par sources/moi, qui fixe les concepts de la personne, puis les
+  textes pivots, puis le reste. Montrer les cinq premières fiches avant de continuer. Annoncer
+  le coût d'un grand lot avant de le lancer, et l'estimer sur vingt documents. Un grand fonds prend
+  plusieurs séances : s'arrêter proprement et reprendre d'après journal/a_ficher.txt.
+- Plusieurs agents en parallèle : chacun reçoit ce protocole, une liste de documents distincte et
+  une limite de temps. Chacun ouvre ses ingestions (debut) et les laisse ouvertes : la passe finale
+  les clôt (fin). Ils écrivent les fiches de documents et les entités, et ne créent ni ne
+  modifient de concepts ni de thèses : ils notent dans log.md ce qu'ils proposent. Après le lot,
+  une seule passe fait les étapes 7 à 17 pour l'ensemble : fusion des propositions, création et
+  remaniement des concepts, liens. Puis un agent qui n'a rien écrit juge les rattachements avec
+  sévérité, et contrôle un échantillon de fiches contre les documents ; les liens faibles sont retirés.
+- Document remplacé par une nouvelle version : mettre à jour la fiche, refaire les étapes 6 à 17.
+- Document retiré de sources/ : controler.py le signale ; demander à la personne s'il faut
+  garder la fiche, avec la mention « original retiré », ou la supprimer.
+- Traduction de la personne : fiche source de type translation, reliée à la fiche de l'original.
 
 ## « babel: mets à jour »
 Lancer extraire.py puis controler.py : celui-ci liste les documents sans fiche
@@ -608,7 +730,7 @@ dire ce qui reste en suspens.
 - **Scans :** proposer une reconnaissance de texte (`ocrmypdf` et ses langues), avec accord.
 - **Images :** un fichier compagnon `nom.ext.md` par image ou série (auteur, date, provenance, droits, description ; interprétations à part). Par lots, après avoir dit le coût. Audio et film : transcription ou relevé avec repères de temps.
 - **Droits :** tout est indexé. Noter la situation des droits dans le champ `rights` de la fiche.
-- **Fiches :** tous les documents du fonds initial, en commençant par `moi` et les textes pivots ; pour un grand fonds, par lots et avec des agents en arrière-plan, la liste de ce qui reste étant donnée par `controler.py`. Tout document a sa fiche, même brève ; une absence ressemble à un oubli.
+- **Fiches :** tous les documents du fonds initial, en commençant par `moi` et les textes pivots ; pour un grand fonds, par lots et avec des agents en arrière-plan, la liste de ce qui reste étant donnée par `controler.py`. Tout document a sa fiche, même brève, ou figure dans `ecartes.md` avec la raison ; une absence sans raison ressemble à un oubli.
 
 ## 6.4 Le wiki : nature, origine, forme
 
@@ -656,6 +778,7 @@ kind: reference
 origin: imported
 type: article
 title: "Titre lisible"
+resume: "une ligne : ce que la fiche soutient ou désigne (obligatoire pour concept et thèse)"
 authors: ["Nom, Prénom"]
 year: 1998
 lang: en
@@ -793,16 +916,25 @@ def tout_lire(collection, champs):
 """Fabrique dans textes/ la version texte de chaque document de sources/ (PDF, Word, EPUB, ODT, HTML),
 et liste les images qui n'ont pas encore de description. Ne touche jamais aux originaux."""
 import subprocess
-from commun import BABEL
+from commun import BABEL, fiches
 
 SOURCES, TEXTES = BABEL / "sources", BABEL / "textes"
 PANDOC = {".docx", ".odt", ".epub", ".html", ".htm", ".rtf"}
 IMAGES = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".heic", ".webp"}
-faits, vides, sans_description = 0, [], []
+DEBUTS = {".jpg": (b"\xff\xd8",), ".jpeg": (b"\xff\xd8",), ".png": (b"\x89PNG",),
+          ".tif": (b"II", b"MM"), ".tiff": (b"II", b"MM"), ".webp": (b"RIFF",)}
+faits, vides, sans_description, illisibles = 0, [], [], []
 for f in sorted(SOURCES.rglob("*")):
     ext = f.suffix.lower()
     cible = (TEXTES / f.relative_to(SOURCES)).with_name(f.name + ".txt")
+    if f.is_file() and not f.name.startswith(".") and f.stat().st_size == 0:
+        illisibles.append(f.relative_to(BABEL))
+        continue
     if ext in IMAGES:
+        with f.open("rb") as flux:
+            debut = flux.read(8)
+        if not debut or (ext in DEBUTS and not debut.startswith(DEBUTS[ext])):
+            illisibles.append(f.relative_to(BABEL))
         if not f.with_name(f.name + ".md").exists():
             sans_description.append(f.relative_to(BABEL))
         continue
@@ -818,7 +950,17 @@ for f in sorted(SOURCES.rglob("*")):
         if len(cible.read_text(errors="replace").split()) < 50:
             vides.append(f.relative_to(BABEL))      # sans doute un PDF scanné : reconnaissance de texte nécessaire
 print(f"{faits} texte(s) extrait(s)")
-for titre, liste in (("Presque sans texte (scan ?)", vides), ("Images sans description", sans_description)):
+empreintes = {}
+for f in sorted(list(SOURCES.rglob("*")) + list(TEXTES.rglob("*.txt"))):
+    if f.is_file() and f.suffix.lower() in {".txt", ".md"}:
+        cle = "".join(c for c in f.read_text(errors="replace").lower() if c.isalnum())
+        if cle:
+            empreintes.setdefault(cle, []).append(str(f.relative_to(BABEL)))
+reunis = [set((fm.get("files") or []) + (fm.get("texts") or [])) for _, fm, _ in fiches()]
+for noms in empreintes.values():
+    if len(noms) > 1 and not any(set(noms) <= r for r in reunis):
+        print("Même texte sous plusieurs noms :", " = ".join(noms))
+for titre, liste in (("Presque sans texte (scan ?)", vides), ("Images sans description", sans_description), ("Fichiers vides ou abîmés", illisibles)):
     if liste:
         print(f"{titre} :"); [print("  ", x) for x in liste]
 ```
@@ -847,7 +989,7 @@ modele.max_seq_length = LU
 
 def decouper(texte):
     texte = texte.strip()
-    if len(texte) < 50:
+    if len(texte.strip()) < 15:
         return []
     pos = modele.tokenizer(texte, add_special_tokens=False, return_offsets_mapping=True,
                            verbose=False)["offset_mapping"]
@@ -947,25 +1089,43 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """Recherche par le sens.
-Usage : python3 outils/chercher.py "question" [--dans wiki|textes] [-n 8] [--kind concept] [--projet nom]"""
+Usage : python3 outils/chercher.py "question" ["autre question" …] [--sauf nom] [--dans wiki|textes] [-n 8] [--kind concept] [--projet nom]"""
 import argparse
 import chromadb
 from sentence_transformers import SentenceTransformer
 from commun import INDEX, MODELE, nom_de_champ
 
 a = argparse.ArgumentParser()
-a.add_argument("question"); a.add_argument("--dans", default="wiki", choices=["wiki", "textes"])
+a.add_argument("question", nargs="+"); a.add_argument("--dans", choices=["wiki", "textes"], help="par défaut : les deux")
 a.add_argument("-n", type=int, default=8); a.add_argument("--kind"); a.add_argument("--projet")
+a.add_argument("--sauf", nargs="*", default=[], help="morceaux de noms de fichiers à écarter")
 args = a.parse_args()
 conditions = [c for c in ({"kind": args.kind} if args.kind else None,
                           {nom_de_champ(args.projet): True} if args.projet else None) if c]
 ou = None if not conditions else conditions[0] if len(conditions) == 1 else {"$and": conditions}
-c = chromadb.PersistentClient(path=str(INDEX)).get_collection(args.dans, embedding_function=None)
-v = SentenceTransformer(MODELE).encode([args.question]).tolist()
-r = c.query(query_embeddings=v, n_results=args.n, where=ou, include=["documents", "metadatas", "distances"])
-for texte, m, d in zip(r["documents"][0], r["metadatas"][0], r["distances"][0]):
-    print(f"\n— {m['source']}  (proximité {1 - d:.2f})" + (f"  fiche : {m['fiche']}" if m.get("fiche") else ""))
-    print(" ".join(texte.split())[:600])
+client = chromadb.PersistentClient(path=str(INDEX))
+modele = SentenceTransformer(MODELE)
+for question in args.question:
+    vecteur = modele.encode([question], show_progress_bar=False).tolist()
+    for nom in [args.dans] if args.dans else ["wiki", "textes"]:
+        if nom == "textes" and (args.kind or args.projet) and not args.dans:
+            continue                                    # ces filtres ne valent que pour les fiches
+        c = client.get_collection(nom, embedding_function=None)
+        print(f"\n=== {question} — {'les fiches' if nom == 'wiki' else 'les textes'}")
+        r = c.query(query_embeddings=vecteur, n_results=min(args.n * 20, max(c.count(), 1)),
+                    where=ou, include=["documents", "metadatas", "distances"])
+        vus, passages = set(), set()
+        for texte, m, d in zip(r["documents"][0], r["metadatas"][0], r["distances"][0]):
+            source = m["source"]
+            document = m.get("fiche") or source        # plusieurs fichiers d'une même fiche : un seul résultat
+            passage = " ".join(texte.split("] ", 1)[-1].split())
+            if document in vus or passage in passages or any(s in source for s in args.sauf):
+                continue
+            vus.add(document); passages.add(passage)
+            print(f"\n— {source}  (proximité {1 - d:.2f})" + (f"  fiche : {m['fiche']}" if m.get("fiche") else ""))
+            print(" ".join(texte.split())[:1200])
+            if len(vus) == args.n:
+                break
 ```
 
 ### `outils/controler.py` : vérifie le wiki et fait le catalogue
@@ -994,6 +1154,7 @@ toutes = list(fiches())
 connus = {p.resolve() for p, _, _ in toutes}
 journal = (WIKI / "log.md").read_text(encoding="utf-8") if (WIKI / "log.md").exists() else ""
 fautes, cibles, catalogue = [], set(), {}
+documents_et_idees, liens = set(), set()
 for p, fm, corps in toutes:
     s = p.stem
     def faute(t): fautes.append(f"[{s}] {t}")
@@ -1021,7 +1182,9 @@ for p, fm, corps in toutes:
         if r.is_relative_to(WIKI.resolve()):
             if r in connus:
                 if r != p.resolve():
-                    cibles.add(r)
+                    liens.add((p.resolve(), r))
+                    if kind != "entity":
+                        cibles.add(r)
             else:
                 faute(f"lien cassé : {cible}")
     if s not in journal:
@@ -1041,7 +1204,49 @@ if catalogue_md.exists() and "Fichier fabriqué par outils/controler.py" not in 
     print("ATTENTION : wiki/index.md n'a pas été fabriqué par ce programme. Il n'est pas écrasé ; le déplacer d'abord.")
 else:
     catalogue_md.write_text("\n".join(lignes), encoding="utf-8")
+genre = {p.resolve(): fm.get("kind") for p, fm, _ in toutes}
+idees, documents = {"concept", "thesis"}, {"reference", "source"}
+nom = {p.resolve(): (str(fm.get("title", p.stem)).replace("[", "(").replace("]", ")"), p) for p, fm, _ in toutes}
+
+# la carte des concepts et des thèses, lue en entier à chaque ingestion
+carte = ["# Carte des concepts et des thèses", "", "Fichier fabriqué par outils/controler.py. Ne pas le modifier à la main.", ""]
+sans_resume = []
+for p, fm, _ in sorted(toutes, key=lambda x: x[0].stem):
+    if fm.get("kind") not in idees:
+        continue
+    r = p.resolve()
+    voisins = {y for x, y in liens if x == r} | {x for x, y in liens if y == r}
+    n = sum(genre.get(v) in documents for v in voisins)
+    if not fm.get("resume"):
+        sans_resume.append(p.stem)
+    carte.append(f"- `{p.stem}` ({fm.get('kind')}, {fm.get('origin')}, {n} documents reliés, pour ou contre) — {fm.get('title')} : {fm.get('resume', '')}")
+(WIKI / "carte.md").write_text("\n".join(carte) + "\n", encoding="utf-8")
+
+# qui renvoie à qui, entre documents
+par = {}
+for x, y in liens:
+    if genre.get(x) in documents and genre.get(y) in documents:
+        par.setdefault(y, set()).add(x)
+cit = ["# Citations entre documents", "", "Fichier fabriqué par outils/controler.py. Ne pas le modifier à la main.", ""]
+for y in sorted(par, key=lambda k: (-len(par[k]), nom[k][0])):
+    cit += [f"## [{nom[y][0]}]({nom[y][1].relative_to(WIKI)}) — {len(par[y])}",
+            "Renvoyé par : " + " · ".join(f"[{nom[x][0]}]({nom[x][1].relative_to(WIKI)})" for x in sorted(par[y])), ""]
+(WIKI / "citations.md").write_text("\n".join(cit), encoding="utf-8")
+
 seules = [p.stem for p, fm, _ in toutes if p.resolve() not in cibles]
+sans_concept = [p.stem for p, fm, corps in toutes
+                if fm.get("kind") in documents and "## Concepts" not in corps
+                and not any((x == p.resolve() and genre.get(y) in idees) or (y == p.resolve() and genre.get(x) in idees)
+                            for x, y in liens)]
+if sans_resume:
+    print(f"{len(sans_resume)} concept(s) ou thèse(s) sans resume :", ", ".join(sans_resume[:30]))
+if sans_concept:
+    print(f"{len(sans_concept)} document(s) sans concept et sans raison :", ", ".join(sans_concept[:30]))
+sens_unique = sorted(f"{x.stem} -> {y.stem}" for x, y in liens
+                     if (y, x) not in liens and "entity" not in (genre[x], genre[y])
+                     and (genre[x] in idees or genre[y] in idees))
+if sens_unique:
+    print(f"{len(sens_unique)} lien(s) sans retour :", " ; ".join(sens_unique[:30]))
 print(f"{len(toutes)} fiches ; {len(fautes)} faute(s) ; {len(seules)} fiche(s) qu'aucune autre ne cite")
 for f in fautes:
     print("  ", f)
@@ -1050,6 +1255,10 @@ if seules:
 
 # documents de sources/ qu'aucune fiche ne décrit encore
 decrits = {str(c) for _, fm, _ in toutes for champ in ("files", "texts") for c in (fm.get(champ) or [])}
+liste = BABEL / "ecartes.md"                           # « - sources/… — raison »
+ecartes = set(re.findall(r"^- (sources/.+?) — \S", liste.read_text(encoding="utf-8"), re.M)) if liste.exists() else set()
+if ecartes:
+    print(f"{len(ecartes)} document(s) écarté(s), avec leur raison : ecartes.md")
 a_ficher = []
 for f in sorted((BABEL / "sources").rglob("*")):
     if not f.is_file() or f.name.startswith("."):
@@ -1057,11 +1266,327 @@ for f in sorted((BABEL / "sources").rglob("*")):
     if f.suffix.lower() == ".md" and f.with_suffix("").is_file():
         continue                                   # description d'une image : elle accompagne l'image
     chemin = str(f.relative_to(BABEL))
-    if chemin not in decrits:
+    if chemin not in decrits and chemin not in ecartes:
         a_ficher.append(chemin)
 (BABEL / "journal").mkdir(exist_ok=True)
 (BABEL / "journal" / "a_ficher.txt").write_text("\n".join(a_ficher), encoding="utf-8")
 print(f"{len(a_ficher)} document(s) sans fiche (liste : journal/a_ficher.txt)")
+```
+
+### `outils/ingerer.py` : contrôle le protocole d'ingestion
+
+```python
+#!/usr/bin/env python3
+"""Contrôle par la machine du protocole d'ingestion (Babel/CLAUDE.md). Depuis le dossier racine :
+
+  ingerer.py installer                  branche le contrôle sur Claude Code (une fois, avec accord)
+  ingerer.py debut SLUG TEXTE           ouvre l'ingestion d'un document
+  ingerer.py chercher SLUG "idée" …     cherche dans Babel et note la recherche
+  ingerer.py etat SLUG                  dit, point par point, ce qui est prouvé
+  ingerer.py fin SLUG                   clôt si tout ce qui est vérifiable l'est
+  ingerer.py suspendre SLUG             remet à plus tard (debut reprend là où l'on en était)
+  ingerer.py abandon SLUG "raison"      abandon, signalé à la personne
+  ingerer.py hook                       appelé par Claude Code, jamais à la main
+
+Les traces de lecture sont écrites par Claude Code, pas par Claude. Ce programme prouve qu'un fichier
+a été ouvert et une recherche lancée ; il ne prouve pas que la lecture a été bien faite."""
+import json, re, subprocess, sys, time, unicodedata
+from pathlib import Path
+
+BABEL = Path(__file__).resolve().parent.parent
+RACINE = BABEL.parent
+W = BABEL / "wiki"
+D = BABEL / "journal" / "ingestion"
+
+
+def charger(p, defaut):
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except Exception:
+        return defaut
+
+
+def ecrire(p, x):
+    Path(p).parent.mkdir(parents=True, exist_ok=True)
+    Path(p).write_text(json.dumps(x, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def texte_de(p):
+    p = Path(p)
+    return p.read_text(encoding="utf-8", errors="replace") if p.is_file() else ""
+
+
+def dossiers(statut=None):
+    tous = [charger(p, {}) for p in D.glob("*.json")]
+    return [s for s in tous if isinstance(s, dict) and s.get("slug") and statut in (None, s.get("statut"))]
+
+
+def traces(slug):
+    return [json.loads(x) for x in texte_de(D / f"{slug}.traces.jsonl").splitlines() if x.strip()]
+
+
+def noter(slug, **evt):
+    D.mkdir(parents=True, exist_ok=True)
+    evt["t"] = time.time()
+    with (D / f"{slug}.traces.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(evt, ensure_ascii=False) + "\n")
+
+
+def lu_en_entier(tr, chemin):
+    """Les lectures couvrent-elles toutes les lignes du fichier ?"""
+    chemin = str(Path(chemin).resolve())
+    total = len(texte_de(chemin).splitlines())
+    vues, lectures = set(), []
+    for e in tr:
+        if e.get("outil") == "Read" and e.get("fichier") == chemin:
+            debut = max(int(e.get("offset") or 1), 1)
+            vues.update(range(debut, min(debut + int(e.get("limit") or 2000), total + 1)))
+            lectures.append(e)
+    return total - len(vues), lectures
+
+
+def normal(s):
+    s = unicodedata.normalize("NFKC", s)
+    s = re.sub(r"-\s*\n\s*", "", s).replace("’", "'").replace("“", '"').replace("”", '"')
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def liens(p):
+    return {Path(x).stem for x in re.findall(r"\]\(([^)#]+\.md)", texte_de(p))}
+
+
+def champ(t, nom):
+    m = re.search(rf"^{nom}:\s*(\[.*\])\s*(#.*)?$", t, re.M)
+    try:
+        return json.loads(m[1]) if m else []
+    except ValueError:
+        return []
+
+
+def indexe(collection, source):
+    try:
+        import chromadb
+        c = chromadb.PersistentClient(path=str(BABEL / "index_semantique")).get_collection(collection, embedding_function=None)
+        return c.get(where={"source": source}, include=["documents"])["documents"]
+    except Exception:
+        return []
+
+
+def outil(nom, *args):
+    return subprocess.run([sys.executable, str(BABEL / "outils" / nom), *args], capture_output=True, text=True, cwd=RACINE)
+
+
+def controles(slug):
+    s = charger(D / f"{slug}.json", {})
+    tr = traces(slug)
+    texte = RACINE / s.get("texte", "?")
+    fiche = W / "sources" / f"{slug}.md"
+    carte = W / "carte.md"
+    res = []
+
+    def c(etape, libelle, ok, detail=""):
+        res.append((etape, libelle, bool(ok), "" if ok else detail))
+
+    c("1", "doublon cherché à l'ouverture", "proches" in s)
+    c("2-3", "texte présent et non vide", texte.is_file() and len(texte_de(texte).strip()) >= 50, s.get("texte", ""))
+    rel = s.get("texte", "").removeprefix(BABEL.name + "/")
+    c("4", "texte indexé", indexe("textes", rel), "lancer indexer.py")
+    manque = lu_en_entier(tr, texte)[0] if texte.is_file() else -1
+    c("5", "document lu en entier (outil Read)", manque == 0, f"{manque} ligne(s) non ouverte(s)")
+    notes = str((D / f"{slug}.notes.md").resolve())
+    ecrites = [e for e in tr if e.get("outil") == "Write" and e.get("fichier") == notes]
+    manque, lectures = lu_en_entier(tr, carte)
+    avant = False
+    if ecrites:
+        n = ecrites[0]
+        memes = [e["t"] for e in lectures if e.get("agent") == n.get("agent")]
+        avant = memes and min(memes) > n["t"]
+    c("6", "idées du document notées avant d'ouvrir la carte", avant, f"à refaire : abandon, debut, relire le document, notes ({notes}), puis la carte")
+    c("7", "carte lue en entier", lectures and manque == 0, f"{manque} ligne(s) non ouverte(s)")
+
+    ouverts = {Path(e["fichier"]).stem for e in tr
+               if e.get("outil") in ("Read", "Write") and "/wiki/" in e.get("fichier", "")}
+    cites = liens(fiche)
+    concepts = {x for x in cites if (W / "concepts" / f"{x}.md").exists()}
+    c("8", "fiches de concept reliées toutes ouvertes", concepts <= ouverts, "non ouvertes : " + ", ".join(sorted(concepts - ouverts)))
+    q = [e for e in tr if e.get("outil") == "recherche"]
+    n = len({i for e in q for i in e.get("idees", [])})
+    c("9", "au moins 3 idées cherchées par le sens", n >= 3, f"{n} idée(s) : ingerer.py chercher")
+    c("10", "recherche par les mots dans Babel", any(e.get("outil") == "mots" for e in tr), "outil Grep sur Babel/")
+
+    c("11", "fiche écrite", fiche.is_file())
+    if fiche.is_file():
+        t = texte_de(fiche)
+        p = re.search(r"^## Passages[^\n]*\n(.*?)(^## |\Z)", t, re.M | re.S)
+        cit = re.findall(r"[«\"“]\s*([^«»\"“”]{25,}?)\s*[»\"”]", p[1] if p else "")
+        src = normal(texte_de(texte))
+        for f in champ(t, "files"):  # un PDF en deux colonnes coupe les phrases : lecture sans colonnes
+            if f.lower().endswith(".pdf") and (BABEL / f).is_file():
+                src += " \n " + normal(subprocess.run(["pdftotext", str(BABEL / f), "-"], capture_output=True, text=True).stdout)
+        fausses = [x for x in cit if normal(x).rstrip(".,;:…") not in src]
+        c("11", "citations de « ## Passages » mot pour mot dans le texte", not fausses,
+          "introuvables : " + " | ".join(x[:60] for x in fausses))
+        c("12", "au moins un concept, ou la raison sous « ## Concepts »", concepts or "## Concepts" in t)
+        sr = [x for x in concepts if not re.search(r"^resume:\s*\S", texte_de(W / "concepts" / f"{x}.md"), re.M)]
+        c("12", "résumé sur chaque concept relié", not sr, ", ".join(sorted(sr)))
+        sans = [x for x in concepts if slug not in liens(W / "concepts" / f"{x}.md")]
+        c("14", "liens en retour depuis les concepts", not sans, ", ".join(sorted(sans)))
+    neufs = [p for p in (W / "concepts").glob("*.md") if p.stem not in s.get("concepts_avant", [])]
+    if neufs:
+        t_neuf = min(getattr(p.stat(), "st_birthtime", p.stat().st_mtime) for p in neufs)
+        c("15", "concept neuf recherché à son tour", any(e["t"] > t_neuf for e in q), ", ".join(p.stem for p in neufs))
+    log = texte_de(W / "log.md")
+    c("16", "trace dans log.md, avec les fiches examinées",
+      any(slug in b and re.search("examin", b, re.I) for b in re.split(r"(?m)^## ", log)))
+    if fiche.is_file():
+        c("17", "carte refaite après la fiche", carte.is_file() and carte.stat().st_mtime >= fiche.stat().st_mtime, "lancer controler.py")
+        docs = indexe("wiki", f"wiki/sources/{slug}.md")
+        corps = normal(texte_de(fiche))
+        c("17", "fiche indexée dans sa dernière version", docs and all(normal(d).split("] ", 1)[-1][-60:] in corps for d in docs), "lancer indexer.py")
+    sortie = outil("controler.py").stdout
+    fautes = re.search(r"(\d+) faute\(s\)", sortie)
+    autres = [x for x in sortie.splitlines() if re.match(r"\d+ (lien\(s\) sans retour|document\(s\) sans concept|concept\(s\))", x)]
+    c("17", "controler.py sans faute ni lien à corriger", fautes and fautes[1] == "0" and not autres,
+      " ; ".join(([fautes[0]] if fautes else ["sortie illisible"]) + autres)[:300])
+    return res
+
+
+def rapport(slug):
+    res = controles(slug)
+    lignes = [f"Ingestion de {slug} — ce que la machine a vérifié :"]
+    for etape, libelle, ok, d in res:
+        lignes.append(f"  {'oui' if ok else 'NON'}  [{etape}] {libelle}" + (f" — {d}" if d else ""))
+    lignes.append("  Non vérifiable : la qualité de la lecture, la justesse des rapprochements, le compte rendu.")
+    return "\n".join(lignes), [r for r in res if not r[2]]
+
+
+def hook():
+    e = json.load(sys.stdin)
+    evt, nom, ent = e.get("hook_event_name"), e.get("tool_name"), e.get("tool_input") or {}
+    ouvertes = dossiers("ouverte")
+
+    if evt == "PreToolUse":
+        f = Path(ent.get("file_path") or "x")
+        if nom == "Read" and not e.get("agent_id") and f.resolve() == (W / "carte.md").resolve():
+            sans = [s["slug"] for s in ouvertes if not (D / f"{s['slug']}.notes.md").is_file()]
+            if sans:
+                print("La carte s'ouvre après les notes de l'étape 6. Écrire d'abord (outil Write) :\n  "
+                      + "\n  ".join(f"{D.relative_to(RACINE)}/{x}.notes.md" for x in sans), file=sys.stderr)
+                sys.exit(2)
+        if (nom == "Write" and f.suffix == ".md" and f.parent.resolve() == (W / "sources").resolve()
+                and not f.exists() and f.stem not in [s["slug"] for s in ouvertes]):
+            print(f"Nouvelle fiche refusée : ouvrir d'abord l'ingestion :\n  {BABEL.name}/.venv/bin/python "
+                  f"{BABEL.name}/outils/ingerer.py debut {f.stem} <chemin du texte>\npuis suivre {BABEL.name}/CLAUDE.md.", file=sys.stderr)
+            sys.exit(2)
+
+    elif evt == "PostToolUse":
+        for s in ouvertes:
+            agent = e.get("agent_id")
+            if nom in ("Read", "Write", "Edit") and ent.get("file_path"):
+                noter(s["slug"], outil="Write" if nom == "Edit" else nom, fichier=str(Path(ent["file_path"]).resolve()),
+                      offset=ent.get("offset"), limit=ent.get("limit"), agent=agent)
+            elif nom == "Grep" and BABEL.name in str(ent.get("path", "")):
+                noter(s["slug"], outil="mots", motif=ent.get("pattern"), agent=agent)
+            elif nom == "Bash" and re.search(rf"\b(grep|rg)\b[^|;&]*{BABEL.name}/", ent.get("command", "")):
+                noter(s["slug"], outil="mots", motif=ent["command"][:200], agent=agent)
+
+    elif evt == "Stop":
+        connues = set(charger(D / "connues.txt", []))
+        suivies = {s["slug"] for s in dossiers()}
+        manques = [f"fiche écrite sans ingestion : {p.stem}" for p in sorted((W / "sources").glob("*.md"))
+                   if p.stem not in connues | suivies]
+        manques += [f"ingestion non close : {s['slug']} (ingerer.py etat {s['slug']}, puis fin, suspendre ou abandon)" for s in ouvertes]
+        n = charger(D / "blocages.txt", 0) + 1 if manques else 0
+        if manques or (D / "blocages.txt").exists():
+            ecrire(D / "blocages.txt", n)
+        attente = sorted(s["slug"] for s in dossiers("suspendue"))
+        if not manques and attente != charger(D / "signalees.txt", []):
+            ecrire(D / "signalees.txt", attente)
+            if attente:
+                print(json.dumps({"systemMessage": "Babel : ingestion(s) suspendue(s), donc incomplète(s) : " + ", ".join(attente)}))
+        if 0 < n <= 3:
+            print("Protocole d'ingestion non terminé :\n- " + "\n- ".join(manques), file=sys.stderr)
+            sys.exit(2)
+        if n > 3:
+            ecrire(D / "blocages.txt", 0)
+            print(json.dumps({"systemMessage": "ATTENTION — Babel : protocole non respecté : " + " ; ".join(manques)}))
+
+
+def installer():
+    reglages = RACINE / ".claude" / "settings.json"
+    if reglages.exists() and charger(reglages, None) is None:
+        sys.exit(f"{reglages} est illisible : je n'y touche pas.")
+    r = charger(reglages, {})
+    commande = (f'"$CLAUDE_PROJECT_DIR/{BABEL.name}/.venv/bin/python" '
+                f'"$CLAUDE_PROJECT_DIR/{BABEL.name}/outils/ingerer.py" hook')
+    for evt, motif in (("PreToolUse", "Read|Write"), ("PostToolUse", "Read|Write|Edit|Grep|Bash"), ("Stop", None)):
+        blocs = r.setdefault("hooks", {}).setdefault(evt, [])
+        if not any("ingerer.py" in h.get("command", "") for b in blocs for h in b.get("hooks", [])):
+            bloc = {"hooks": [{"type": "command", "command": commande}]}
+            blocs.append({"matcher": motif, **bloc} if motif else bloc)
+    ecrire(reglages, r)
+    ecrire(D / "connues.txt", sorted(p.stem for p in (W / "sources").glob("*.md")))
+    print(f"Contrôle branché dans {reglages}. Il agit à partir de la prochaine conversation.")
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        print(__doc__)
+        return
+    if a[0] == "hook":
+        try:
+            hook()
+        except Exception as err:  # un contrôle en panne ne bloque pas le travail, mais se voit
+            print(json.dumps({"systemMessage": f"Babel : contrôle d'ingestion en panne : {err}"}))
+        return
+    if a[0] == "installer":
+        return installer()
+    cmd, slug = a[0], a[1]
+    dossier = D / f"{slug}.json"
+    s = charger(dossier, {})
+    if cmd == "debut":
+        if s.get("statut") == "suspendue":
+            s["statut"] = "ouverte"
+            ecrire(dossier, s)
+            return print(f"Ingestion reprise : {slug}")
+        if not (RACINE / a[2]).is_file():
+            sys.exit(f"texte introuvable (chemin depuis le dossier racine) : {a[2]}")
+        if not (W / "carte.md").exists():
+            outil("controler.py")
+        mots = [x for x in slug.split("-") if len(x) > 3 and not x.isdigit()]
+        proches = [p.stem for d in ("sources", "concepts") for p in (W / d).glob("*.md")
+                   if p.stem != slug and sum(m in p.stem for m in mots) >= 2][:8]
+        ecrire(dossier, {"slug": slug, "texte": a[2], "statut": "ouverte", "proches": proches,
+                         "concepts_avant": [p.stem for p in (W / "concepts").glob("*.md")]})
+        (D / f"{slug}.traces.jsonl").unlink(missing_ok=True)
+        print(f"Ingestion ouverte : {slug}\nProches par le nom : {', '.join(proches) or 'aucune'}\n"
+              f"Notes de l'étape 6, à écrire avant d'ouvrir la carte : {D.relative_to(RACINE)}/{slug}.notes.md")
+    elif not s:
+        sys.exit(f"aucune ingestion nommée {slug}")
+    elif cmd == "chercher":
+        r = outil("chercher.py", *a[2:], "--sauf", slug, Path(s["texte"]).name.removesuffix(".txt"))
+        print(r.stdout or r.stderr)
+        if r.returncode == 0:
+            noter(slug, outil="recherche", idees=a[2:])
+    elif cmd in ("etat", "fin"):
+        texte, manques = rapport(slug)
+        print(texte)
+        if cmd == "fin":
+            if manques:
+                sys.exit(f"\nNon close : {len(manques)} point(s) manquant(s).")
+            s["statut"] = "close"
+            ecrire(dossier, s)
+            (D / f"{slug}.rapport.txt").write_text(texte + "\n", encoding="utf-8")
+            print("\nClose.")
+    elif cmd in ("suspendre", "abandon"):
+        s.update(statut="suspendue" if cmd == "suspendre" else "abandonnee", raison=" ".join(a[2:]))
+        ecrire(dossier, s)
+        print(f"{s['statut'].upper()} : {slug}. À dire à la personne. {s['raison']}")
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 ### `outils/eprouver.py` : éprouve la recherche
@@ -1090,7 +1615,7 @@ passage = document = 0
 for mots, source in cas:
     i = rng.randrange(10, len(mots) - 30)
     question = " ".join(mots[i:i + 25])
-    r = c.query(query_embeddings=modele.encode([question]).tolist(), n_results=10, include=["documents", "metadatas"])
+    r = c.query(query_embeddings=modele.encode([question], show_progress_bar=False).tolist(), n_results=10, include=["documents", "metadatas"])
     cle = " ".join(mots[i + 8:i + 16])
     passage += any(cle in " ".join(t.split()) for t in r["documents"][0])
     document += any(m["source"] == source for m in r["metadatas"][0])
