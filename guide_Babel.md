@@ -104,7 +104,7 @@ Pour chaque document :
 1. **Préparer.** Un programme extrait le texte, choisit le nom de la fiche et ouvre l'ingestion. Un fichier illisible (scan sans texte, format inconnu) est mis de côté, avec sa raison, et la file passe au suivant.
 2. **Lire, puis confronter.** Un agent neuf (une session de Claude qui ne fait que ce document) lit le texte en entier et note ses idées dans ses propres termes **avant** de regarder le wiki. Puis il lit la carte de tous les concepts et thèses déjà formés, cherche par le sens et par les mots, ouvre les fiches qui touchent le document. Ensuite il écrit : la fiche du document, les thèses et les concepts nouveaux, et les liens dans les deux sens. Si le fichier n'est pas le document annoncé, il le met de côté et le dit.
 3. **Clore.** Un programme vérifie que le travail a réellement été fait (le texte lu en entier avant les notes, la carte lue après, les recherches lancées, chaque lien écrit avec son retour, aucune faute de forme), puis clôt.
-4. **Relire, puis corriger.** Un second modèle, qui n'a pas écrit la fiche et n'a aucun outil, la compare au texte : fidélité de l'argument, exactitude de chaque citation et de sa page, thèses, concepts, clarté. Un troisième agent corrige les fautes qu'il a trouvées, après les avoir vérifiées sur le texte. Les doutes ne sont pas corrigés : ils vous sont signalés.
+4. **Relire, puis corriger.** Un second modèle, qui n'a pas écrit la fiche et n'a aucun outil, la compare au texte : fidélité de l'argument, exactitude de chaque citation et de sa page, thèses, concepts, clarté. Un troisième agent corrige les fautes qu'il a trouvées, après les avoir vérifiées sur le texte ; si une phrase de lien change, la fiche d'en face est mise à jour. Les doutes ne sont pas corrigés : ils vous sont signalés.
 
 Ce découpage a une raison. Un document lu seul est lu en entier, et comparé à **tout** ce que le wiki contient déjà ; un nouveau document profite des fiches des précédents. La relecture par un autre modèle attrape ce que l'auteur d'une fiche ne voit plus.
 
@@ -782,7 +782,7 @@ D. Écrire
     rattachements du document aux concepts et thèses sont posés par ingerer.py relier, dans les deux sens ; les
     idées examinées et non retenues vont dans journal/ingestion/NOM.propositions.json, avec leur raison.
 14. Liens retour : relier les pose pour les concepts et les thèses ; « ingerer.py finir » les écrit dans la fiche
-    de chaque document relié (jamais à la main).
+    de chaque document relié (jamais à la main), et la file les met à jour après chaque correction.
 15. Un concept ou une thèse créé est cherché à son tour (ingerer.py chercher), pour vérifier qu'il n'existait pas
     ailleurs ; s'il existait, fusionner.
 16. L'entrée de log.md (fiches créées, rattachées, liées, examinées, écartées) est écrite par « ingerer.py finir ».
@@ -1581,6 +1581,7 @@ print(f"{len(a_ficher)} document(s) without a page (list: journal/a_ficher.txt)"
   ingerer.py etat NOM                   dit, point par point, ce qui est prouvé
   ingerer.py finir NOM                  vérifie et clôt (sans NOM : toutes les ingestions ouvertes)
   ingerer.py relier FICHIER.json        pose les liens document <-> concept dans les deux sens
+  ingerer.py retours NOM                met à jour, dans les documents liés, les lignes reprises de NOM (après correction)
   ingerer.py suspendre NOM              remet à plus tard (debut reprend là où l'on en était)
   ingerer.py abandon NOM "raison"       abandon, signalé à la personne
   ingerer.py hook                       appelé par Claude Code, jamais à la main
@@ -1971,6 +1972,33 @@ def retours_documents(slug):
     return faits
 
 
+def actualiser_retours(slug):
+    """Après une correction : si une ligne de ## Links de ce document a changé, la ligne jumelle de l'autre
+    document la reprend. Une relation retirée n'est pas effacée en face : elle est signalée."""
+    tf = texte_de(W / "sources" / f"{slug}.md")
+    faits, signales = [], []
+    for x in charger(D / f"{slug}.verdicts.json", []) or []:
+        if not isinstance(x, dict) or x.get("verdict") not in ("meme", "forte"):
+            continue
+        nom = Path(str(x.get("fiche", ""))).stem
+        cible = W / "sources" / f"{nom}.md"
+        if nom == slug or not cible.is_file():
+            continue
+        tc = texte_de(cible)
+        face = re.search(rf"(?m)^(- \[[^\n]*?\]\({re.escape(slug)}\.md\)) : (.+)$", sec(tc, "Links"))
+        ici = re.search(rf"(?m)^- \[[^\n]*?\]\({re.escape(nom)}\.md\) ?: (.+)$", sec(tf, "Links"))
+        if not face:
+            continue
+        if not ici:
+            signales.append(nom)
+        elif ici[1].strip() != face[2].strip():
+            cible.write_text(tc.replace(face[0], f"{face[1]} : {ici[1].strip()}", 1), encoding="utf-8")
+            faits.append(nom)
+    print("Links updated in: " + (", ".join(faits) or "none"))
+    if signales:
+        print("To check, link no longer readable in " + slug + " but still present in: " + ", ".join(signales))
+
+
 def journal(slug):
     """L'entrée de log.md (fiches créées, rattachements, liens, fiches examinées et écartées) est écrite par le
     programme d'après les traces, les verdicts et les propositions, une seule fois."""
@@ -2305,6 +2333,8 @@ def main():
         if len(a) < 2:
             sys.exit("usage : ingerer.py relier Babel/journal/ingestion/liens.json")
         return relier(RACINE / a[1])
+    if a[0] == "retours" and len(a) > 1:
+        return actualiser_retours(Path(a[1]).stem)
     if a[0] not in ("debut", "chercher", "etat", "fin", "suspendre", "abandon"):
         sys.exit(f"commande inconnue : {a[0]}\n\n{__doc__}")
     if len(a) < 2:
@@ -2544,6 +2574,9 @@ def relire_et_corriger(d):
         d["cout"] = round(d.get("cout", 0) + cout, 2)
         lignes = [l.strip(" -*") for l in rep.splitlines() if re.search(r"corrig|écart|correct|reject", l, re.I)]
         d["correction"] = (lignes[-1] if lignes else " ".join(rep.split())[-200:] or "pas de réponse")[:300]
+        r = outil("ingerer.py", "retours", nom)       # la correction a pu changer une phrase de ## Links
+        if r.returncode or "To check" in r.stdout:
+            d["correction"] += " ; liens retour à vérifier : " + (r.stderr or r.stdout).strip()[-200:]
     outil("indexer.py")
     outil("controler.py")
 
