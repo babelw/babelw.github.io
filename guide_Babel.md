@@ -270,7 +270,7 @@ Babel
 
 ## Étape 4 — installer les outils
 
-Dans l'onglet **Code**, envoyer le message 1. Claude installe les outils, crée les autres dossiers, les programmes et les consignes, puis vérifie. Quand c'est fini, ouvrez une nouvelle conversation : le contrôle des règles ne s'active qu'à ce moment. Lisez chaque demande avant de l'accepter. Si le Mac demande votre mot de passe, vous seul le tapez.
+Dans l'onglet **Code**, envoyer le message 1. Claude installe les outils, crée les autres dossiers, les programmes et les consignes, puis vérifie. Quand il a fini, continuez dans la même conversation. Lisez chaque demande avant de l'accepter. Si le Mac demande votre mot de passe, vous seul le tapez.
 
 **Message 1**
 
@@ -501,7 +501,7 @@ Pour tout message commençant par « babel: », lire Babel/CLAUDE.md et le suivr
 Babel/.venv/bin/python Babel/outils/ingerer.py installer
 ```
 
-   Lui dire d'ouvrir une nouvelle conversation : le contrôle n'agit qu'à partir de là.
+   La personne continue dans la même conversation : les agents de la file, lancés à part, chargent le contrôle à leur démarrage.
 
 ## 6.2 Modèle de `Babel/CLAUDE.md`
 
@@ -2187,7 +2187,7 @@ def installer():
             blocs.append({"matcher": motif, **bloc} if motif else bloc)
     ecrire(reglages, r)
     ecrire(D / "connues.txt", sorted(p.stem for p in (W / "sources").glob("*.md")))
-    print(f"Contrôle branché dans {reglages}. Il agit à partir de la prochaine conversation.")
+    print(f"Contrôle branché dans {reglages}.")
 
 
 def concernees():
