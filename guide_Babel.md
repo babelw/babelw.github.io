@@ -101,7 +101,7 @@ Chaque document est traité **seul**, du début à la fin, avant le suivant. Qua
 
 Pour chaque document :
 
-1. **Préparer.** Un programme extrait le texte, choisit le nom de la fiche et ouvre l'ingestion. Un fichier illisible (scan sans texte, format inconnu) est mis de côté, avec sa raison, et la file passe au suivant.
+1. **Préparer.** Un programme extrait le texte, choisit le nom de la fiche et ouvre l'ingestion. Un document que Babel ne sait pas lire (un PowerPoint, un scan) n'entre pas dans la file : Claude vous le signale et vous aide à le convertir.
 2. **Lire, puis confronter.** Un agent neuf (une session de Claude qui ne fait que ce document) lit le texte en entier et note ses idées dans ses propres termes **avant** de regarder le wiki. Puis il lit la carte de tous les concepts et thèses déjà formés, cherche par le sens et par les mots, ouvre les fiches qui touchent le document. Ensuite il écrit : la fiche du document, les thèses et les concepts nouveaux, et les liens dans les deux sens. Si le fichier n'est pas le document annoncé, il le met de côté et le dit.
 3. **Clore.** Un programme vérifie que le travail a réellement été fait (le texte lu en entier avant les notes, la carte lue après, les recherches lancées, chaque lien écrit avec son retour, aucune faute de forme), puis clôt.
 4. **Relire, puis corriger.** Un second modèle, qui n'a pas écrit la fiche et n'a aucun outil, la compare au texte : fidélité de l'argument, exactitude de chaque citation et de sa page, thèses, concepts, clarté. Un troisième agent corrige les fautes qu'il a trouvées, après les avoir vérifiées sur le texte ; si une phrase de lien change, la fiche d'en face est mise à jour. Les doutes ne sont pas corrigés : ils vous sont signalés.
@@ -169,7 +169,18 @@ Ne faites rien pour l'instant : ces gestes sont repris dans l'ordre à la partie
 1. Dans votre dossier racine, créer `Babel`, puis dedans `sources`, puis `moi` et `autres`.
 2. **Copier** (ne pas déplacer) vos documents dans `moi` et `autres` : tout votre fonds.
 3. Les sous-dossiers ci-dessus sont des suggestions. Si vos documents sont déjà rangés autrement, copiez vos dossiers tels quels.
-4. **Ne rien renommer, ne rien convertir.** Tous les formats courants vont : PDF, Word, texte, EPUB, pages web, images. (Pages et les scans demandent une étape de plus, que Claude vous proposera.)
+4. **Ne rien renommer, ne rien convertir d'avance.** Déposez tout tel quel : Claude vous dira ce qu'il ne sait pas lire, et quoi faire (tableau ci-dessous).
+
+| Vos documents | Ce qui se passe |
+|---|---|
+| PDF, Word récent (`.docx`), texte, EPUB, pages web, RTF, OpenDocument (`.odt`) | lus directement |
+| PowerPoint, Keynote, Pages, Excel, Numbers, ancien Word (`.doc`) | Claude vous les signale et vous demande un PDF ; il peut vous guider, ou le faire lui-même si votre ordinateur le permet |
+| PDF scanné (des photos de pages, sans texte) | Claude vous le signale et propose une reconnaissance de texte |
+| Images | Claude écrit une description, que vous corrigez |
+| Sons, films | Claude propose une transcription |
+| Fichier abîmé, vide ou protégé par un mot de passe | Claude vous le signale et vous demande une version lisible |
+
+Un PDF que vous fabriquez se range **à côté de l'original, sous le même nom** (`cours.pptx`, `cours.pdf`). L'original reste là, et Claude ne vous en reparle plus. Les documents lisibles n'attendent pas les autres.
 
 **La seule décision qui vous revient : « à moi » ou « aux autres ».** Elle gouverne tout le reste, et Claude ne peut pas toujours la deviner.
 
@@ -181,6 +192,7 @@ Ne faites rien pour l'instant : ces gestes sont repris dans l'ordre à la partie
 ## CLAUDE : ce qu'il fait de vos documents
 
 - il les convertit en texte, sans toucher aux originaux ;
+- il **signale** ceux qu'il ne sait pas lire, vous demande un PDF et propose son aide ;
 - il construit et tient à jour l'index ;
 - il écrit, **nomme**, classe et relie les fiches (les noms des fiches suivent la forme `année-auteur-titre-court` ; vos fichiers gardent leurs noms) ;
 - il tient le catalogue, la carte et le journal, et contrôle la cohérence ;
@@ -304,7 +316,8 @@ Envoyer le message 3. La première fois peut durer longtemps : laissez l'ordinat
 
 ```
 babel: inventorie Babel/sources/. Dis-moi ce qu'il y a, ce qui pose
-problème (scans, formats, doublons). Puis convertis tout en texte et
+problème (formats que tu ne sais pas lire, scans, doublons), et comment
+tu peux m'aider à convertir ces documents. Puis convertis le reste en texte et
 construis l'index. Ne fais pas encore de fiches.
 ```
 
@@ -349,7 +362,7 @@ Toutes commencent par `babel:`. C'est ce mot qui dit à Claude d'utiliser Babel 
 | `babel: …` | réponse tirée de Babel, avec les fiches utilisées |
 | `babel: ciao` | compte rendu, mise à jour, points en suspens |
 
-À la fin d'une file, Claude vous dit en quelques lignes ce qui a été fait, ce qui a été mis de côté et pourquoi, et ce que vous avez à trancher : les doutes des relectures, une idée dont l'origine est incertaine, un fichier qui n'était pas le bon.
+À la fin d'une file, Claude vous dit en quelques lignes ce qui a été fait, ce qui a été mis de côté et pourquoi, les documents qu'il ne sait pas lire et qu'il vous faut convertir, et ce que vous avez à trancher : les doutes des relectures, une idée dont l'origine est incertaine, un fichier qui n'était pas le bon.
 
 ## Exemples de demandes
 
@@ -501,7 +514,7 @@ Pour tout message commençant par « babel: », lire Babel/CLAUDE.md et le suivr
 Babel/.venv/bin/python Babel/outils/ingerer.py installer
 ```
 
-   La personne continue dans la même conversation : les agents de la file, lancés à part, chargent le contrôle à leur démarrage.
+   Ne jamais dire à la personne d'ouvrir une nouvelle conversation, ni ici ni à la fin de l'installation : elle continue dans la même, et l'étape suivante est le message 2. Les agents de la file, lancés à part, chargent le contrôle à leur démarrage.
 
 ## 6.2 Modèle de `Babel/CLAUDE.md`
 
@@ -696,10 +709,26 @@ Introuvable : le noter dans Babel/a_trouver.md et me le rappeler.
 - Babel/wiki/index.md est fabriqué par controler.py : ne pas l'écrire à la main.
 - Pour un nom ou une expression exacte, chercher aussi les mots dans les fichiers
   de Babel/textes/ et Babel/sources/ : la recherche par le sens peut les manquer.
-- Formats non lus par extraire.py (.pages, .doc...) et scans : proposer une
-  solution et attendre mon accord.
+- Ne jamais me dire d'ouvrir une nouvelle conversation : tout se fait dans celle-ci.
 - Ne pas changer les réglages de l'index sans relancer eprouver.py.
 - Le détail est dans Babel/guide_Babel.md, partie 6 : le relire en cas de doute.
+
+## Documents que Babel ne sait pas lire
+extraire.py, controler.py et file.py les signalent (liste : Babel/journal/a_convertir.md) : PowerPoint, Keynote,
+Pages, Excel, ancien Word (.doc), scans, fichiers protégés ou abîmés, images sans description, sons et films.
+- Toujours me le dire, dès l'inventaire ou l'ajout, et encore dans le compte rendu : combien, lesquels (regroupés
+  par format si la liste est longue), et le geste à faire. Ne jamais en passer un sous silence. Les autres
+  documents n'attendent pas : ils entrent dans la file.
+- Me demander de les convertir en PDF et de ranger le PDF à côté de l'original, sous le même nom (cours.pptx,
+  cours.pdf) : « mets à jour » le prendra, et l'original ne sera plus signalé.
+- Proposer mon choix d'aide : 1. me guider pas à pas dans le logiciel ; 2. convertir toi-même, si un logiciel
+  de cet ordinateur le permet (LibreOffice : soffice --headless --convert-to pdf), ou après en avoir installé un
+  avec mon accord ; 3. laisser le document de côté (une ligne dans Babel/ecartes.md : il ne sera plus signalé).
+- Scan : proposer une reconnaissance de texte (ocrmypdf, à installer avec mon accord, dans la langue du document) ;
+  le résultat se range à côté du scan, sous le nom nom.ocr.pdf. Image : la décrire. Son, film : proposer une transcription.
+- Avant de convertir, attendre mon accord. Ne jamais modifier ni remplacer l'original. Après, comparer le PDF à
+  l'original (nombre de pages ou de diapositives, notes, caractères) et me dire ce qui s'est perdu.
+- Un fichier protégé par un mot de passe ou un verrou numérique ne se force pas : me demander une version lisible.
 
 ## Ajouter des documents : la file
 Tout document entre par la file (outils/file.py) : un document après l'autre, en arrière-plan, chacun lu et
@@ -713,7 +742,7 @@ clos. Ne jamais ingérer soi-même dans la conversation ; une seule ingestion ou
   file ; à la fin, transmettre le compte rendu en quelques lignes (clos, mis de côté et pourquoi, coût, ce que la
   personne doit trancher : doutes des relectures, points « to check » de log.md, concepts créés).
 - « babel: où en est-on » : file.py etat. « babel: arrête la file » : file.py arreter (après le document en cours).
-- Ne rien demander à la personne pendant la file. Un document illisible ou fautif est mis de côté avec sa raison
+- Ne rien demander à la personne pendant la file. Un document fautif est mis de côté avec sa raison
   (Babel/ecartes.md) et la file continue ; une ingestion inachevée est suspendue avec ce qui manque ; tout cela
   est dit dans le compte rendu.
 - Fonds initial : d'abord une file de cinq documents variés (dont sources/moi, qui fixe les concepts de la
@@ -732,7 +761,7 @@ A. Préparer (fait par la file, sans agent)
 1. Identifier : la file ne reprend pas un fichier qu'une fiche décrit déjà (champ files ou texts) ; même texte
    sous un autre format ou un autre nom : une seule fiche, qui liste tous les fichiers ; autre édition,
    traduction, version revue : une fiche à part, reliée à la première.
-2. Extraire (extraire.py). Pas de texte, ou presque (scan) : mis de côté, solution proposée dans le compte rendu.
+2. Extraire (extraire.py). Document que Babel ne sait pas lire : hors de la file, et signalé (voir plus haut).
    Une image : d'abord son fichier de description ; un son, un film : d'abord la transcription, avec les repères
    de temps.
 3. Contrôler, sur le document lui-même et non sur le nom du fichier : bon document, complet, lisible ; auteur,
@@ -1120,6 +1149,69 @@ def verrou(exclusif):
     return f
 
 
+# ---- formats : ce que Babel lit, et quoi faire du reste ----
+PANDOC = {".docx", ".odt", ".epub", ".html", ".htm", ".rtf"}
+IMAGES = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".heic", ".webp"}
+SONS = {".mp3", ".wav", ".aif", ".aiff", ".m4a", ".flac", ".ogg", ".mp4", ".mov", ".m4v", ".avi", ".mkv", ".webm"}
+PAQUETS = {".pages", ".key", ".numbers", ".rtfd"}      # parfois un dossier que le Mac montre comme un fichier
+CONSEILS = {
+    (".pages",): "l'ouvrir dans Pages, puis Fichier > Exporter vers > PDF",
+    (".key",): "l'ouvrir dans Keynote, puis Fichier > Exporter vers > PDF",
+    (".numbers",): "l'ouvrir dans Numbers, puis Fichier > Exporter vers > PDF",
+    (".doc", ".dot", ".wps", ".rtfd"): "l'ouvrir dans Word ou Pages et l'enregistrer en PDF (ou en .docx, que Babel lit)",
+    (".ppt", ".pptx", ".pps", ".ppsx", ".odp"): "l'ouvrir dans PowerPoint ou Keynote et l'exporter en PDF (pour garder "
+                                                "les notes de l'orateur, imprimer en PDF les pages de commentaires)",
+    (".xls", ".xlsx", ".ods", ".csv"): "l'ouvrir dans Excel ou Numbers et l'enregistrer en PDF",
+    (".mobi", ".azw", ".azw3", ".djvu"): "le convertir en EPUB ou en PDF avec un logiciel comme calibre, s'il n'est pas protégé",
+}
+
+
+def documents(dossier=None):
+    """Les documents de sources/ (ou d'un de ses dossiers) : ni fichiers cachés, ni descriptions qui accompagnent
+    un document (nom.ext.md), ni originaux dont la version convertie en PDF est à côté."""
+    for p in sorted((dossier or BABEL / "sources").iterdir()):
+        if p.name.startswith((".", "~$")):
+            continue
+        if p.is_dir() and p.suffix.lower() not in PAQUETS:
+            yield from documents(p)
+        elif not (p.suffix.lower() == ".md" and p.with_suffix("").exists()) and not converti(p):
+            yield p
+
+
+def converti(p):
+    """La version lisible d'un document est-elle à côté ? « x.pptx » : « x.pdf » ; un scan « x.pdf » : « x.ocr.pdf »."""
+    ext = p.suffix.lower()
+    if ext == ".pdf":
+        return p.with_name(p.stem + ".ocr.pdf").is_file()
+    if ext in PANDOC | IMAGES | SONS | {".txt", ".md"}:
+        return False
+    return any(x.is_file() for x in (p.with_suffix(".pdf"), p.with_name(p.name + ".pdf"),
+                                     p.with_suffix(".docx"), p.with_suffix(".epub")))
+
+
+def obstacle(p):
+    """Ce qui empêche Babel de lire ce document, et le geste qui le lève ; None s'il n'y en a pas (après extraire.py)."""
+    ext = p.suffix.lower()
+    if p.with_name(p.name + ".md").is_file() or ext in (".txt", ".md"):
+        return None
+    if p.is_file() and p.stat().st_size == 0:
+        return "fichier vide : remettre le bon fichier"
+    if ext in IMAGES:
+        return "image sans description : Claude la décrit, la personne corrige"
+    if ext in SONS:
+        return "son ou film : il faut d'abord une transcription"
+    if ext == ".pdf" or ext in PANDOC:
+        t = (BABEL / "textes" / p.relative_to(BABEL / "sources")).with_name(p.name + ".txt")
+        if not t.is_file():
+            return "le fichier ne s'ouvre pas (abîmé, ou protégé par un mot de passe) : l'ouvrir et l'enregistrer de nouveau en PDF"
+        if ext == ".pdf" and len(t.read_text(encoding="utf-8", errors="replace").split()) < 50:
+            return "PDF sans texte, sans doute un scan : il faut une reconnaissance de texte (OCR)"
+        return None
+    geste = next((c for exts, c in CONSEILS.items() if ext in exts),
+                 "l'ouvrir dans son logiciel d'origine, puis Fichier > Imprimer > Enregistrer au format PDF")
+    return f"format {ext or 'inconnu'} non lu, à convertir en PDF : {geste}"
+
+
 DOSSIERS_WIKI = {"reference": "sources", "source": "sources", "concept": "concepts",
                  "thesis": "concepts", "entity": "entities"}
 
@@ -1165,29 +1257,24 @@ def tout_lire(collection, champs):
 ~~~~python
 #!/usr/bin/env python3
 """Fabrique dans textes/ la version texte de chaque document de sources/ (PDF, Word, EPUB, ODT, HTML),
-et liste les images qui n'ont pas encore de description. Ne touche jamais aux originaux."""
+puis signale chaque document que Babel ne sait pas lire, avec le geste à faire. Ne touche jamais aux originaux."""
 import subprocess
-from commun import BABEL, fiches
+from commun import BABEL, IMAGES, PANDOC, documents, fiches, obstacle
 
 SOURCES, TEXTES = BABEL / "sources", BABEL / "textes"
-PANDOC = {".docx", ".odt", ".epub", ".html", ".htm", ".rtf"}
-IMAGES = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".heic", ".webp"}
 DEBUTS = {".jpg": (b"\xff\xd8",), ".jpeg": (b"\xff\xd8",), ".png": (b"\x89PNG",),
           ".tif": (b"II", b"MM"), ".tiff": (b"II", b"MM"), ".webp": (b"RIFF",)}
-faits, vides, sans_description, illisibles = 0, [], [], []
-for f in sorted(SOURCES.rglob("*")):
+faits, courts, illisibles = 0, [], []
+for f in documents():
     ext = f.suffix.lower()
     cible = (TEXTES / f.relative_to(SOURCES)).with_name(f.name + ".txt")
-    if f.is_file() and not f.name.startswith(".") and f.stat().st_size == 0:
-        illisibles.append(f.relative_to(BABEL))
+    if f.is_file() and f.stat().st_size == 0:
         continue
     if ext in IMAGES:
         with f.open("rb") as flux:
             debut = flux.read(8)
         if not debut or (ext in DEBUTS and not debut.startswith(DEBUTS[ext])):
             illisibles.append(f.relative_to(BABEL))
-        if not f.with_name(f.name + ".md").exists():
-            sans_description.append(f.relative_to(BABEL))
         continue
     if ext != ".pdf" and ext not in PANDOC:
         continue
@@ -1196,7 +1283,7 @@ for f in sorted(SOURCES.rglob("*")):
     cible.parent.mkdir(parents=True, exist_ok=True)
     commande = (["pdftotext", str(f), str(cible)] if ext == ".pdf"
                 else ["pandoc", str(f), "-t", "plain", "--wrap=none", "-o", str(cible)])
-    if subprocess.run(commande).returncode == 0:
+    if subprocess.run(commande, capture_output=True).returncode == 0:
         faits += 1
         if ext == ".pdf":       # repère visible au début de chaque page (le saut de page \f ne se voit pas à la lecture)
             pages = cible.read_text(errors="replace").split("\f")
@@ -1204,8 +1291,8 @@ for f in sorted(SOURCES.rglob("*")):
                 pages = pages[:-1]
             cible.write_text("".join(f"[page PDF {i}]\n{x}" + ("" if x.endswith("\n") else "\n")
                                      for i, x in enumerate(pages, 1)), encoding="utf-8")
-        if len(cible.read_text(errors="replace").split()) < 50:
-            vides.append(f.relative_to(BABEL))      # sans doute un PDF scanné : reconnaissance de texte nécessaire
+        elif len(cible.read_text(errors="replace").split()) < 50:
+            courts.append(f.relative_to(BABEL))
 print(f"{faits} texte(s) extrait(s)")
 empreintes = {}
 for f in sorted(list(SOURCES.rglob("*")) + list(TEXTES.rglob("*.txt"))):
@@ -1217,9 +1304,14 @@ reunis = [set((fm.get("files") or []) + (fm.get("texts") or [])) for _, fm, _ in
 for noms in empreintes.values():
     if len(noms) > 1 and not any(set(noms) <= r for r in reunis):
         print("Même texte sous plusieurs noms :", " = ".join(noms))
-for titre, liste in (("Presque sans texte (scan ?)", vides), ("Images sans description", sans_description), ("Fichiers vides ou abîmés", illisibles)):
+for titre, liste in (("Textes de moins de 50 mots", courts), ("Images abîmées", illisibles)):
     if liste:
         print(f"{titre} :"); [print("  ", x) for x in liste]
+bloques = [(f.relative_to(BABEL), o) for f in documents() if (o := obstacle(f))]
+if bloques:
+    print(f"À SIGNALER À LA PERSONNE — {len(bloques)} document(s) que Babel ne peut pas lire en l'état :")
+    for f, o in bloques:
+        print(f"   {f} — {o}")
 ~~~~
 
 ### `outils/indexer.py` : construit l'index
@@ -1394,7 +1486,7 @@ for question in args.question:
 """Contrôle la cohérence du wiki et régénère wiki/index.md (le catalogue, jamais écrit à la main).
 Usage : python3 outils/controler.py"""
 import re
-from commun import BABEL, WIKI, DOSSIERS_WIKI, fiches, verrou
+from commun import BABEL, WIKI, DOSSIERS_WIKI, documents as a_lire, fiches, obstacle, verrou
 _VERROU = verrou(True)
 
 ORIGINES = {"reference": {"imported", "analysis", "secondary"},
@@ -1555,18 +1647,21 @@ liste = BABEL / "ecartes.md"                           # « - sources/… — ra
 ecartes = set(re.findall(r"^- (sources/.+?) — \S", liste.read_text(encoding="utf-8"), re.M)) if liste.exists() else set()
 if ecartes:
     print(f"{len(ecartes)} document(s) set aside, with their reason: ecartes.md")
-a_ficher = []
-for f in sorted((BABEL / "sources").rglob("*")):
-    if not f.is_file() or f.name.startswith("."):
-        continue
-    if f.suffix.lower() == ".md" and f.with_suffix("").is_file():
-        continue                                   # description d'une image : elle accompagne l'image
+a_ficher, a_convertir = [], []
+for f in a_lire():
     chemin = str(f.relative_to(BABEL))
     if chemin not in decrits and chemin not in ecartes:
-        a_ficher.append(chemin)
+        o = obstacle(f)
+        if o:
+            a_convertir.append(f"- {chemin} — {o}")
+        else:
+            a_ficher.append(chemin)
 (BABEL / "journal").mkdir(exist_ok=True)
 (BABEL / "journal" / "a_ficher.txt").write_text("\n".join(a_ficher), encoding="utf-8")
 print(f"{len(a_ficher)} document(s) without a page (list: journal/a_ficher.txt)")
+(BABEL / "journal" / "a_convertir.md").write_text("\n".join(a_convertir), encoding="utf-8")
+if a_convertir:
+    print(f"{len(a_convertir)} document(s) Babel cannot read yet, to report with what to do (list: journal/a_convertir.md)")
 ~~~~
 
 ### `outils/ingerer.py` : contrôle le protocole d'ingestion
@@ -2409,10 +2504,13 @@ Pour chaque document, sans rien demander à personne :
   3. une fois le document clos (aucune ingestion ouverte) : relecture indépendante (outils/relire.py, Opus sans
      outils), puis, s'il y a des fautes, correction par un agent neuf (Babel/corriger.md) ;
   4. une ligne dans journal/file/avis.md ; à la fin de la file, un compte rendu dans journal/file/.
-Un document illisible ou fautif (pas de texte, autre texte que celui annoncé) est mis de côté avec sa raison dans
-Babel/ecartes.md, et la file continue. Une ingestion que l'agent n'a pas pu clore est suspendue, avec la raison."""
+Un document que Babel ne sait pas lire (PowerPoint, Pages, ancien Word, scan, image sans description…) n'entre pas dans
+la file : il est signalé aussitôt, avec le geste à faire, et listé dans journal/a_convertir.md. Un document fautif
+(autre texte que celui annoncé) est mis de côté avec sa raison dans Babel/ecartes.md, et la file continue. Une ingestion que l'agent n'a pas pu clore est suspendue, avec la raison."""
 import json, os, re, shutil, subprocess, sys, time, unicodedata
 from pathlib import Path
+
+from commun import IMAGES, PAQUETS, SONS, documents, obstacle
 
 BABEL = Path(__file__).resolve().parent.parent
 RACINE = BABEL.parent
@@ -2488,7 +2586,8 @@ def ascii_bas(s):
 
 def nom_de(fichier):
     """« 1971 - Dennett - Intentional Systems.pdf » devient « 1971-dennett-intentional-systems »."""
-    f = re.sub(r"\.(pdf|txt|md|epub|docx?|odt|html?|rtf)$", "", fichier, flags=re.I)
+    fichier = Path(fichier).stem if Path(fichier).suffix.lower() in IMAGES | SONS else fichier
+    f = re.sub(r"(\.ocr)?\.(pdf|txt|md|epub|docx?|odt|html?|rtf)$", "", fichier, flags=re.I)
     f = re.sub(r"\[[^\]]*\]|\([^)]*\)", "", f)
     p = [x.strip() for x in f.split(" - ")]
     an = p[0][:4] if p and p[0][:4].isdigit() else ""
@@ -2512,6 +2611,8 @@ def texte_de(rel):
     src = BABEL / rel
     if src.suffix.lower() in (".md", ".txt"):
         return f"{BABEL.name}/{rel}"
+    if src.with_name(src.name + ".md").is_file():       # image, son, film : sa description ou sa transcription
+        return f"{BABEL.name}/{rel}.md"
     t = BABEL / "textes" / Path(rel).relative_to("sources").parent / (src.name + ".txt")
     if not t.is_file():
         outil("extraire.py")
@@ -2583,7 +2684,7 @@ def relire_et_corriger(d):
 
 def traiter(d):
     rel, debut = d["fichier"], time.time()
-    if not (BABEL / rel).is_file():
+    if not (BABEL / rel).exists():
         d.update(statut="écarté", raison="fichier introuvable")
         return
     deja = deja_fiche(rel)
@@ -2591,12 +2692,12 @@ def traiter(d):
         d.update(statut="déjà fiché", nom=deja)
         return
     texte = texte_de(rel)
-    if not texte:
-        d.update(statut="écarté", raison="aucun texte extrait (format non lu : solution à proposer)")
-        ecarter(rel, d["raison"])
+    raison = obstacle(BABEL / rel) or ("" if texte else "aucun texte extrait")
+    if raison:                                    # rien dans ecartes.md : le document redevient nouveau une fois converti
+        d.update(statut="à convertir", raison=raison)
         return
     if len((RACINE / texte).read_text(encoding="utf-8", errors="replace").split()) < 50:
-        d.update(statut="écarté", raison="presque sans texte (scan ? reconnaissance de texte à proposer)")
+        d.update(statut="écarté", raison="moins de 50 mots : à ficher avec la personne, ou à laisser de côté")
         ecarter(rel, d["raison"])
         return
     nom = d.get("nom") or nom_de(Path(rel).name)
@@ -2696,6 +2797,10 @@ def compte_rendu(faits, duree):
     lignes += ["## Clos"] + [f"- {avis(d)}" for d in clos] + [""]
     if autres:
         lignes += ["## Non clos (raison)"] + [f"- {avis(d)}" for d in autres] + [""]
+    attente = BABEL / "journal" / "a_convertir.md"
+    if attente.exists() and attente.read_text(encoding="utf-8").strip():
+        lignes += ["## Documents que Babel ne sait pas lire : les signaler, avec le geste à faire",
+                   *attente.read_text(encoding="utf-8").splitlines(), ""]
     lignes += ["## Contrôle", *[f"    {l}" for l in controle], ""]
     lignes += ["Relectures : Babel/journal/relecture/ ; ce qui reste à trancher : les « doutes » des relectures, "
                "les points « to check » de wiki/log.md, Babel/ecartes.md, Babel/a_trouver.md."]
@@ -2715,10 +2820,9 @@ def a_ajouter(args):
             continue
         a = a.removeprefix(f"{BABEL.name}/")
         p = BABEL / a
-        if p.is_dir():
-            out += sorted(str(x.relative_to(BABEL)) for x in p.rglob("*") if x.is_file() and not x.name.startswith(".")
-                          and not (x.suffix.lower() == ".md" and x.with_suffix("").is_file()))
-        elif p.is_file():
+        if p.is_dir() and p.suffix.lower() not in PAQUETS:
+            out += sorted(str(x.relative_to(BABEL)) for x in documents(p))
+        elif p.exists():
             out.append(a)
         else:
             print(f"introuvable : {a}")
@@ -2773,6 +2877,16 @@ def main():
     e = charger()
     connus ={d["fichier"] for d in e["documents"] if d["statut"] in ("attente", "en cours", "clos", "déjà fiché")}
     neufs = [x for x in dict.fromkeys(a_ajouter(a[1:])) if x not in connus]
+    outil("extraire.py")
+    bloques = {x: o for x in neufs if (o := obstacle(BABEL / x))}
+    neufs = [x for x in neufs if x not in bloques]
+    outil("controler.py")                         # tient journal/a_convertir.md à jour
+    attente = BABEL / "journal" / "a_convertir.md"
+    signaler = attente.read_text(encoding="utf-8").strip() if "nouveaux" in a else "\n".join(f"- {x} — {o}" for x, o in bloques.items())
+    if signaler:
+        print("À SIGNALER À LA PERSONNE — documents que Babel ne peut pas lire en l'état (demander un PDF, proposer son aide) :\n" + signaler)
+    if not neufs and not tourne():
+        return print("Aucun document lisible à ajouter à la file.")
     e["documents"] += [{"fichier": x, "statut": "attente", "ajoute": maintenant()} for x in neufs]
     sauver(e)
     if not tourne():
