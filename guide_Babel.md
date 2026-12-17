@@ -386,6 +386,8 @@ Toutes commencent par `babel:`. C'est ce mot qui dit à Claude d'utiliser Babel 
 | `babel: ajoute …` | ce document, ou ce dossier, est mis dans la file |
 | `babel: fais lire par Opus` | Opus remplace Sonnet comme lecteur des documents suivants (environ deux fois plus cher) ; `babel: fais lire par Sonnet` pour revenir |
 | `babel: où en est-on` | ce que la file a fait, ce qu'elle fait, ce qui reste |
+| `babel: arrête la file` | la file s'arrête après le document en cours |
+| `babel: réécris les fiches de …` | les fiches de ce document sont refaites, par exemple après une nouvelle version |
 | `babel: …` | réponse tirée de Babel, avec les fiches utilisées |
 | `babel: ciao` | compte rendu, mise à jour, points en suspens |
 
@@ -743,7 +745,7 @@ Introuvable : le noter dans Babel/a_trouver.md et me le rappeler.
   de Babel/textes/ et Babel/sources/ : la recherche par le sens peut les manquer.
 - Ne jamais me dire d'ouvrir une nouvelle conversation : tout se fait dans celle-ci.
 - Ne pas changer les réglages de l'index sans relancer eprouver.py.
-- Le détail est dans Babel/guide_Babel.md, partie 6 : le relire en cas de doute.
+- Le détail est dans le guide (Babel/guide_Babel.md, ou guide_Babel_EN.md en anglais), partie 6 : le relire en cas de doute.
 
 ## Documents que Babel ne sait pas lire
 extraire.py, controler.py et file.py les signalent (liste : Babel/journal/a_convertir.md) : PowerPoint, Keynote,
@@ -778,6 +780,7 @@ clos. Ne jamais ingérer soi-même dans la conversation ; une seule ingestion ou
   commande. Elle complète Babel/seul.md et ne l'allège jamais.
 - « babel: fais lire par Opus » : dire que la lecture coûtera environ deux fois plus, puis, si la personne confirme,
   file.py lecteur opus. Retour : file.py lecteur sonnet. Ne jamais changer de lecteur de soi-même.
+- « babel: réécris les fiches de … » : suivre Babel/reecrire.md.
 - « babel: où en est-on » : file.py etat. « babel: arrête la file » : file.py arreter (après le document en cours).
 - Ne rien demander à la personne pendant la file. Un document fautif est mis de côté avec sa raison
   (Babel/ecartes.md) et la file continue ; une ingestion inachevée est suspendue avec ce qui manque ; tout cela
