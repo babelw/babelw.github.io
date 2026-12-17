@@ -27,73 +27,74 @@ Rien ici n'est figé. Les dossiers, les noms, les listes de valeurs sont un poin
 
 ## Le problème
 
-Au fil des années s'accumulent des livres, des articles, des notes, des images, des brouillons. On sait qu'on a lu quelque chose, mais plus où ; on refait un raisonnement déjà fait ; un lien entre deux lectures anciennes ne se fait jamais. Une conversation avec une intelligence artificielle n'y change rien à elle seule : elle oublie d'une séance à l'autre et parle de mémoire.
+Au fil des années s'accumulent des livres, des articles, des archives, des brouillons. On se souvient d'une idée sans savoir où on l'a lue ; on refait un raisonnement déjà fait ; deux lectures éloignées de dix ans se répondent et l'on ne s'en aperçoit pas. Une intelligence artificielle n'y change rien à elle seule : elle parle de mémoire et oublie d'une conversation à l'autre.
 
-Babel répond par deux objets complémentaires, qui restent sur votre ordinateur.
+Babel donne accès à vos documents par leur sens, de deux façons. Le **wiki** expose par écrit les idées qu'ils contiennent et les relations entre ces idées : c'est un travail d'interprétation, que Claude fait en lisant et que vous contrôlez. L'**index sémantique** retrouve les passages dont le sens est proche de votre question : c'est un calcul automatique, sans jugement. Le premier vous dit comment trois auteurs conçoivent l'attention et en quoi ils s'opposent ; le second retrouve la page où l'un d'eux en parle sans employer le mot.
 
-## Le wiki : la mémoire de ce que l'on a compris
+Vos documents, le wiki et l'index restent sur votre ordinateur ; ce que Claude lit pour travailler est en revanche transmis à Anthropic, la société qui le développe (voir la partie 2).
 
-Des documents rangés ne savent rien les uns des autres. On y cherche, on retrouve des passages, mais il faut chaque fois relire, comparer, juger, et ce travail disparaît avec la conversation. **Le wiki le conserve.** C'est un ensemble de fiches courtes, reliées entre elles, que Claude écrit et tient à jour sous votre contrôle : un **LLM-wiki**.
+## Le Wiki, un accès sémantique à la connaissance livresque et archivistique
+
+On entre d'ordinaire dans un livre par son titre, dans une archive par sa cote. Avec le wiki, on part d'une idée et l'on arrive aux livres, aux lettres, aux images qui en traitent, et à ce que chacun en affirme.
+
+Un wiki est un ensemble de pages reliées entre elles, comme Wikipédia. Celui de Babel est fait de fiches courtes, que Claude écrit et tient à jour sous votre contrôle : c'est un **LLM-wiki**, un wiki écrit par un grand modèle de langage (*large language model*).
 
 ### Les sources et les concepts
 
-Tout repose sur deux sortes de fiches.
+Le wiki repose sur deux sortes de fiches.
 
-- **La fiche de source porte sur un seul document.** Elle rend fidèlement ce qu'affirme ce livre, cet article, cette archive, cette image, en séparant ce que dit l'auteur de ce qu'il rapporte d'autrui. Une fois écrite, elle bouge peu.
-- **La fiche de concept porte sur une idée, à travers tous les documents.** Aucun texte ne la contient telle quelle : elle naît de la confrontation des sources. Elle définit, rapproche, oppose, et laisse ouvertes les questions qui le restent. Chaque lecture nouvelle peut la modifier.
+- **La fiche de source porte sur un seul document** : un livre, un article, une lettre, une image. Elle rend fidèlement ce qu'il affirme, en séparant ce que dit l'auteur de ce qu'il rapporte d'autrui.
+- **La fiche de concept porte sur une idée, à travers tous les documents.** Elle naît de leur confrontation : elle définit l'idée, rapproche et oppose les façons de la penser, note les questions ouvertes. Chaque lecture peut la modifier.
 
-La première répond à « que dit ce texte ? », la seconde à « qu'en disent les textes, dans leurs accords et leurs désaccords, et qu'en pensons-nous ? ».
+S'y ajoutent les **thèses**, des affirmations que l'on peut contester. « L'écologie de l'attention » est un concept ; « notre attention dépend plus du lieu où nous sommes que de notre volonté » est une thèse. Chaque thèse a sa fiche, avec les documents qui l'appuient, la nuancent ou la contredisent.
 
-Les liens vont dans les deux sens. Un document nourrit plusieurs concepts ; un concept réunit des documents qui s'ignorent : un traité, un poème, une photographie, une de vos notes. De ce croisement sort ce qu'aucun document ne disait seul : une parenté, un désaccord, un manque. La fiche de source garde la preuve, la fiche de concept porte la réflexion, et l'on peut toujours remonter de l'une à l'autre pour vérifier.
-
-Une troisième sorte de fiche complète le dispositif : **les thèses**, des affirmations que l'on peut contester. Un article en soutient en général une, parfois deux ou trois ; chacune a sa fiche, où se retrouvent les documents qui l'appuient, la nuancent ou la contredisent.
-
-Chaque lien porte une phrase qui dit ce que le document affirme de l'idée, avec le passage qui le dit et sa page : non pas « ce texte introduit le concept », mais ce qu'il en dit.
+Les liens vont dans les deux sens, du document aux idées et inversement. Chacun porte une phrase disant ce que le document affirme de l'idée, avec le passage et sa page. La fiche « écologie de l'attention » peut ainsi réunir un traité, un poème et une de vos notes, qui ne se citent pas ; vous voyez où ils divergent et remontez à l'original pour vérifier.
 
 ### À quoi cela sert
 
-Le wiki est une structure que l'on interroge au cours d'un travail de recherche ou de création. Sa fonction centrale est de conceptualiser : comprendre les documents et en tirer des idées nommées et définies. On l'interroge sur ces idées, les concepts, sur leurs sources et sur les relations entre eux.
+La fonction centrale du wiki est de conceptualiser : tirer des documents des idées nommées et définies, et établir leurs rapports. On l'interroge pendant une recherche ou une création : d'où vient cette idée, qui la conteste, de quelle autre est-elle proche ?
 
-Autour de ce travail, quatre autres fonctions.
+Chaque nouveau document est comparé aux concepts déjà formés, qu'il confirme, nuance, contredit ou oblige à refondre. Quand une de vos questions fait apparaître un lien, ce lien est écrit dans les fiches. Chaque idée garde son origine : un auteur, vous, ou votre dialogue avec Claude.
 
-- **Conserver** : ce qui a été compris reste disponible d'une séance à l'autre.
-- **Relier** : des documents étrangers les uns aux autres se rejoignent par les concepts.
-- **Confronter** : chaque nouvel apport est mesuré aux concepts déjà formés, qu'il confirme, nuance, contredit ou oblige à refondre.
-- **Attribuer** : chaque idée garde son origine, un auteur, vous ou le dialogue.
+Les documents ne sont jamais modifiés. Vous pouvez parcourir le wiki sans Claude, avec un éditeur gratuit comme Obsidian, qui affiche les liens et en dessine le réseau.
 
-Le wiki n'est donc pas un catalogue de résumés. Il s'étoffe à l'usage : quand une question fait apparaître un lien, ce lien est écrit dans les fiches. Les documents eux-mêmes ne sont jamais modifiés. Vous pouvez parcourir le wiki sans Claude, avec un éditeur gratuit comme Obsidian, qui affiche les liens et leur graphe.
+### La langue des fiches
+
+Les fiches sont rédigées en anglais par défaut ; les citations restent dans la langue du texte, et Claude vous parle dans la vôtre. Ce choix protège la qualité : Sonnet, le modèle de Claude qui lit les documents et écrit les fiches, traduit moins bien qu'il ne lit, et lui imposer une autre langue peut rendre les fiches moins justes et moins claires. Vous pouvez toujours choisir comme lecteur Opus, un modèle plus puissant, au prix d'une lecture environ deux fois plus coûteuse.
 
 ## Le RAG : retrouver par le sens
 
-**RAG** signifie *Retrieval-Augmented Generation*, « génération augmentée par la recherche » : avant de répondre, Claude va chercher des passages dans vos documents et s'appuie sur eux.
+**RAG** signifie *Retrieval-Augmented Generation*, « génération augmentée par la recherche » : avant de répondre, Claude va chercher des passages dans vos documents et s'appuie sur eux. Il se sert pour cela de l'index sémantique, qui contient **le texte intégral de vos documents**, et pas seulement les fiches du wiki. L'index se construit et s'utilise ainsi :
 
-La recherche s'appuie sur un **index sémantique** :
-
-1. chaque texte est découpé en extraits d'un paragraphe environ ;
+1. chaque document, du début à la fin, et chaque fiche sont découpés en extraits d'un paragraphe environ, assez courts pour être lus en entier ;
 2. un petit modèle, qui tourne sur votre ordinateur, traduit chaque extrait en une liste de nombres représentant son sens ;
 3. votre question est traduite de la même façon, et l'on retient les extraits les plus proches.
 
-On retrouve ainsi un passage sur « la capture du regard » en demandant « comment la publicité détourne l'attention », sans aucun mot commun. Le modèle choisi comprend de nombreuses langues : une question en français peut ramener un texte anglais ou italien.
+On peut ainsi retrouver un passage sur « la capture du regard » en demandant « comment la publicité détourne l'attention », sans aucun mot commun. Le modèle est multilingue : une question en français peut ramener un texte anglais ou italien. Mais l'index ne mesure qu'une ressemblance : que deux passages proches se confirment ou se contredisent, seules les fiches le disent.
 
-**Un piège à connaître.** Ces modèles ne lisent qu'une longueur limitée de chaque extrait et ignorent le reste *sans le signaler*. Des extraits trop longs donnent un index qui paraît complet et qui ne couvre qu'une petite partie des textes. Les programmes de Babel découpent en conséquence, et un programme d'épreuve permet de le vérifier. **CLAUDE** s'en charge.
+**L'index sert aussi à fabriquer les fiches.** Quand Claude lit un nouveau document, il cherche dans les fiches et dans le texte intégral de vos autres documents ce qui se rapproche de ses idées principales, y compris la position opposée. Il trouve ainsi des parentés et des désaccords entre des textes qui ne se citent pas et n'emploient pas les mêmes mots. Il ouvre ensuite les fiches concernées, juge si le rapprochement tient, et n'écrit le lien que dans ce cas.
 
 ## Comment les deux travaillent ensemble
 
+Le wiki et l'index se nourrissent l'un l'autre : l'index propose des rapprochements, Claude les juge et les écrit dans le wiki, et les nouvelles fiches entrent à leur tour dans l'index, à côté des textes intégraux.
+
 | | Le wiki | L'index sémantique |
 |---|---|---|
-| Contient | des fiches rédigées, reliées, typées | tous les textes, découpés |
+| Contient | des fiches rédigées et reliées | le texte intégral de tous vos documents, et les fiches, en extraits |
 | Répond à | « Qu'en savons-nous ? Qu'en pensons-nous ? » | « Où est-il question de cela ? » |
-| Force | structure, liens, jugement | exhaustivité, rapprochements imprévus |
-| Faiblesse | ne contient que ce qu'on y a mis | ne juge rien, peut manquer un passage |
+| Force | structure, liens, jugement | étendue, rapprochements imprévus |
+| Faiblesse | ne contient que ce qu'on y a mis (mais Claude peut l'étoffer) | ne juge rien, peut manquer un passage |
 
-L'ordre de consultation va du plus élaboré au plus brut :
+Pour vous répondre, Claude va du plus élaboré au plus brut :
 
-1. le **catalogue** et les **liens** des fiches ;
+1. le **catalogue** des fiches et leurs **liens** ;
 2. la recherche sémantique **dans les fiches** ;
-3. la recherche sémantique **dans les textes**, pour citer exactement ;
+3. la même recherche **dans les textes**, pour citer exactement ;
 4. le **web**, quand Babel ne suffit pas.
 
-Et le mouvement revient : ce qu'on trouve en 3 ou en 4 enrichit les fiches.
+Ce qu'il trouve aux étapes 3 et 4 enrichit ensuite les fiches.
+
+Babel ne contient que ce que l'on y a mis, mais Claude peut l'étoffer à votre demande par ses propres recherches bibliographiques sur le web, sur un sujet ou pour un article que cite un de vos livres. Il cherche des versions librement accessibles (site de l'auteur, HAL, arXiv, Gallica, Internet Archive…), ne contourne ni péage ni protection, et ne télécharge rien sans votre accord. Le texte trouvé entre ensuite dans Babel comme un autre document ; ce qui reste introuvable est noté dans une liste, `a_trouver.md`.
 
 ## Comment un document entre dans Babel
 
@@ -358,6 +359,7 @@ Toutes commencent par `babel:`. C'est ce mot qui dit à Claude d'utiliser Babel 
 | `babel: bonjour` | Claude relit les règles de Babel et dit où en est le travail |
 | `babel: mets à jour` | les nouveaux documents de `sources/` sont mis dans la file ; Claude vous rend la main |
 | `babel: ajoute …` | ce document, ou ce dossier, est mis dans la file |
+| `babel: fais lire par Opus` | Opus remplace Sonnet comme lecteur des documents suivants (environ deux fois plus cher) ; `babel: fais lire par Sonnet` pour revenir |
 | `babel: où en est-on` | ce que la file a fait, ce qu'elle fait, ce qui reste |
 | `babel: …` | réponse tirée de Babel, avec les fiches utilisées |
 | `babel: ciao` | compte rendu, mise à jour, points en suspens |
@@ -518,18 +520,18 @@ Babel/.venv/bin/python Babel/outils/ingerer.py installer
 
 ## 6.2 Modèle de `Babel/CLAUDE.md`
 
-Le modèle ci-dessous est rempli pour un exemple : un essayiste qui travaille en anglais sur l'attention. Remplacer « Qui je suis » et « Projets en cours » par les réponses de la personne (étape 5), et l'exemple de concept (« écologie de l'attention ») par un exemple de son champ ; garder tout le reste, puis l'enrichir à chaque correction. Les titres de sections des fiches restent en anglais, quelle que soit la langue de la personne : les programmes les lisent.
+Le modèle ci-dessous est rempli pour un exemple : un essayiste qui travaille en anglais sur l'attention. Remplacer « Qui je suis » et « Projets en cours » par les réponses de la personne (étape 5), et l'exemple de concept (« écologie de l'attention ») par un exemple de son champ ; garder tout le reste, puis l'enrichir à chaque correction. Les titres de sections des fiches restent en anglais, quelle que soit la langue de la personne : les programmes les lisent. Le contenu des fiches est en anglais par défaut, même si la personne travaille dans une autre langue ; « Qui je suis » dit dans quelle langue lui parler. Si elle demande expressément des fiches dans une autre langue, la prévenir que la qualité peut baisser avec Sonnet, lui proposer Opus (`file.py lecteur opus`), puis changer la langue partout où elle est fixée : `CLAUDE.md`, `seul.md`, `corriger.md`, `reecrire.md`, `outils/relire.py`.
 
 ~~~~markdown
 # Babel : règles
 
 ## Qui je suis
-Essayiste. Je travaille en anglais. Champ de recherche : l'attention.
+Essayiste. Je travaille en anglais ; parle-moi en anglais. Champ de recherche : l'attention.
 Projet en cours : un essai sur l'attention.
 
 ## Mes exigences
-- Réponds en anglais, sauf demande contraire. Tout le contenu des fiches du wiki est rédigé en anglais, guillemets anglais “ ” compris ; les
-  titres de sections sont en anglais aussi (modèle ci-dessous : ## Argument, ## Scope…).
+- Réponds dans ma langue (ci-dessus). Tout le contenu des fiches du wiki est rédigé en anglais, quelle que soit ma
+  langue, guillemets anglais “ ” compris ; les citations restent dans la langue du texte. Les titres de sections sont en anglais aussi (modèle ci-dessous : ## Argument, ## Scope…).
 - Distingue toujours ce qui vient de Babel de ce qui vient de tes connaissances
   générales.
 - N'invente jamais une référence, une citation, une page. Si tu ne sais pas, dis-le.
@@ -552,7 +554,7 @@ Babel/.venv/bin/python Babel/outils/indexer.py
 Babel/.venv/bin/python Babel/outils/controler.py
 Babel/.venv/bin/python Babel/outils/chercher.py "idée 1" "idée 2" [--dans wiki|textes] [--sauf nom-du-document]
 Babel/.venv/bin/python Babel/outils/file.py ajouter Babel/sources/…|nouveaux   (la file, en arrière-plan)
-Babel/.venv/bin/python Babel/outils/file.py etat|suivre|arreter
+Babel/.venv/bin/python Babel/outils/file.py etat|suivre|arreter|lecteur
 Babel/.venv/bin/python Babel/outils/ingerer.py etat|suspendre|abandon nom-de-la-fiche
 Babel/.venv/bin/python Babel/outils/ingerer.py chercher nom-de-la-fiche "idée 1" "idée 2"
 Babel/.venv/bin/python Babel/outils/ingerer.py relier Babel/journal/ingestion/nom-de-la-fiche.liens.json
@@ -614,10 +616,10 @@ par fichier : « - sources/autres/nom.pdf — fichier vide ».
 Nom du fichier, identique au champ id : année-auteur-titre-court.md pour un document ; le nom de
 l'idée pour un concept (ecologie-attention.md) ; these- et l'énoncé abrégé pour une thèse.
 Titre d'un document : son titre original, exactement, dans sa langue ; jamais traduit ni changé.
-Titre d'un concept d'autrui que son auteur nomme dans une autre langue que la mienne : toujours
-« nom dans ma langue (nom de l'auteur) », par exemple « Tertiary retention (rétention tertiaire) » ; sans
-traduction établie, en forger une et garder le nom de l'auteur entre parenthèses. Concept nommé dans ma
-langue par son auteur, ou qui est de moi (origin: self) : son nom seul.
+Titre d'un concept d'autrui que son auteur nomme dans une autre langue que l'anglais : toujours
+« nom en anglais (nom de l'auteur) », par exemple « Tertiary retention (rétention tertiaire) » ; sans
+traduction établie, en forger une et garder le nom de l'auteur entre parenthèses. Concept nommé en
+anglais par son auteur, ou qui est de moi (origin: self) : son nom seul.
 Auteur inconnu : authors: ["inconnu"] ; dans sources/moi, demander à la personne si le texte est
 d'elle. Image : auteur et provenance d'après son fichier compagnon ; ce qu'il ignore est dit inconnu.
 
@@ -744,6 +746,8 @@ clos. Ne jamais ingérer soi-même dans la conversation ; une seule ingestion ou
 - Si la personne donne une consigne propre à un document (« des citations courtes », « surtout le chapitre 3 »),
   ou pour un livre collectif (attribuer chaque idée à l'auteur de sa section) : ajouter --consigne "…" à la
   commande. Elle complète Babel/seul.md et ne l'allège jamais.
+- « babel: fais lire par Opus » : dire que la lecture coûtera environ deux fois plus, puis, si la personne confirme,
+  file.py lecteur opus. Retour : file.py lecteur sonnet. Ne jamais changer de lecteur de soi-même.
 - « babel: où en est-on » : file.py etat. « babel: arrête la file » : file.py arreter (après le document en cours).
 - Ne rien demander à la personne pendant la file. Un document fautif est mis de côté avec sa raison
   (Babel/ecartes.md) et la file continue ; une ingestion inachevée est suspendue avec ce qui manque ; tout cela
@@ -1033,7 +1037,7 @@ pour un lecteur qui n'a pas lu le texte. Seul, sans rien demander. Visée : 6 mi
 
 1. `file.py ajouter …` met les documents dans `journal/file/file.json` et, si la file ne tourne pas, lance `file.py tourner` en arrière-plan, détaché de la conversation ; la commande rend la main aussitôt. `--consigne "…"` joint une consigne propre à ces documents (citations courtes, chapitre à privilégier, livre collectif).
 2. `file.py suivre`, lancé par Claude avec l'outil Bash en arrière-plan, écrit une ligne par document clos et se termine avec la file : Claude est alors prévenu et donne le compte rendu.
-3. Pour chaque document, dans l'ordre : préparation sans agent (texte, nom, `ingerer.py debut … --file`), un agent `claude-sonnet-5-5` qui suit `seul.md` jusqu'à `ingerer.py finir`, puis, une fois le document clos, `relire.py` (Opus, sans outils) et, s'il y a des fautes, un agent `claude-sonnet-5-5` qui suit `corriger.md`. Le suivant ne commence qu'après.
+3. Pour chaque document, dans l'ordre : préparation sans agent (texte, nom, `ingerer.py debut … --file`), un agent `claude-sonnet-5-5` (ou Opus, si la personne l'a choisi par `file.py lecteur opus`) qui suit `seul.md` jusqu'à `ingerer.py finir`, puis, une fois le document clos, `relire.py` (Opus, sans outils) et, s'il y a des fautes, un agent `claude-sonnet-5-5` qui suit `corriger.md`. Le suivant ne commence qu'après.
 4. Les agents sont lancés avec `claude -p`, sans session conservée, avec les réglages du projet, en mode `acceptEdits`, et avec pour seuls outils `Read`, `Write`, `Edit`, `Grep`, `Glob` et les programmes de `Babel/outils/`. Jamais `--dangerously-skip-permissions`.
 5. Une seule ingestion ouverte à la fois (`ingerer.py debut` refuse la seconde). La relecture et la correction ne commencent qu'une fois le document clos ; le contrôle reconnaît leurs agents (variable `BABEL_ROLE`) et ne les bloque jamais. Une ingestion ouverte par la file n'appartient qu'à son agent : la conversation de la personne n'est ni tracée ni bloquée par elle.
 6. Rien n'est demandé à la personne : un fichier sans texte, ou qui n'est pas le document annoncé, va dans `ecartes.md` avec sa raison ; une ingestion que l'agent n'a pas pu clore est suspendue avec ce qui manque. La file continue.
@@ -1051,7 +1055,7 @@ pour un lecteur qui n'a pas lu le texte. Seul, sans rien demander. Visée : 6 mi
 | `thesis` | une affirmation que l'on pourrait contester | `concepts/` |
 | `entity` | une personne, un collectif, une œuvre, un lieu, un événement (réservé : pas de fiche d'entité pour l'instant) | `entities/` |
 
-Entre concept et thèse : « l'écologie de l'attention » est un concept ; « l'attention se protège par des milieux plus que par la volonté » est une thèse.
+Entre concept et thèse : « l'écologie de l'attention » est un concept ; « notre attention dépend plus du lieu où nous sommes que de notre volonté » est une thèse.
 
 ### `origin` : d'où cela vient
 
@@ -1102,9 +1106,10 @@ Un titre de thèse est une seule proposition : 25 mots visés, 35 au plus (`cont
 1. **Vérifier d'abord** que Babel ne l'a pas déjà.
 2. **Chercher des versions librement accessibles** : site de l'auteur, archives ouvertes (HAL, arXiv), bibliothèques numériques (Gallica, Internet Archive, Wikisource), revues en accès ouvert, service Unpaywall pour les articles (il demande une adresse électronique : la demander à la personne avant).
 3. **Respecter les barrières** : ne pas contourner un péage, une protection ou un test anti-robot. Passer par une bibliothèque, un achat, l'auteur.
-4. **Contrôler ce qu'on a obtenu** : le bon texte, complet, la bonne édition. Un fichier mal étiqueté fausse tout ce qui suit.
-5. **Ingérer** : déposer le fichier dans `sources/autres`, puis `file.py ajouter`.
-6. **Si rien n'est accessible**, noter l'entrée dans `Babel/a_trouver.md` : la référence complète, ce qu'on en attend, où l'on a cherché. Rappeler la liste de temps en temps.
+4. **Demander l'accord de la personne avant de télécharger** : dire quoi, d'où, et pourquoi.
+5. **Contrôler ce qu'on a obtenu** : le bon texte, complet, la bonne édition. Un fichier mal étiqueté fausse tout ce qui suit.
+6. **Ingérer** : déposer le fichier dans `sources/autres`, puis `file.py ajouter`.
+7. **Si rien n'est accessible**, noter l'entrée dans `Babel/a_trouver.md` : la référence complète, ce qu'on en attend, où l'on a cherché. Rappeler la liste de temps en temps.
 
 Une fiche faite d'après un résumé ou un commentaire le dit (`analysis` ou `secondary`). On ne fait pas passer pour lu ce qui ne l'a pas été.
 
@@ -2500,11 +2505,13 @@ if __name__ == "__main__":
   Babel/.venv/bin/python Babel/outils/file.py etat       où en est-on : document en cours, faits, en attente, coût
   Babel/.venv/bin/python Babel/outils/file.py suivre     attend la fin de la file en écrivant une ligne par document
                      clos, puis le compte rendu (à lancer en arrière-plan par Claude, pour être prévenu)
+  Babel/.venv/bin/python Babel/outils/file.py lecteur [sonnet|opus]   le modèle qui lit et écrit les fiches (sonnet par
+                     défaut ; opus : environ deux fois plus cher) ; le choix reste jusqu'au suivant
   Babel/.venv/bin/python Babel/outils/file.py arreter    arrête la file après le document en cours
 
 Pour chaque document, sans rien demander à personne :
   1. préparation sans agent : texte extrait (extraire.py), nom de la fiche, ouverture de l'ingestion ;
-  2. un agent neuf (claude-sonnet-5-5) lit, croise et écrit, en suivant Babel/seul.md ; « ingerer.py finir » clôt ;
+  2. un agent neuf (claude-sonnet-5-5, ou le lecteur choisi) lit, croise et écrit, en suivant Babel/seul.md ; « ingerer.py finir » clôt ;
   3. une fois le document clos (aucune ingestion ouverte) : relecture indépendante (outils/relire.py, Opus sans
      outils), puis, s'il y a des fautes, correction par un agent neuf (Babel/corriger.md) ;
   4. une ligne dans journal/file/avis.md ; à la fin de la file, un compte rendu dans journal/file/.
@@ -2524,10 +2531,16 @@ AVIS = F / "avis.md"
 PID = F / "pid"
 STOP = F / "arreter"
 PY = sys.executable
-MODELE_LECTURE = "claude-sonnet-5-5"
+LECTEURS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
+LECTEUR = F / "lecteur.txt"     # le choix de la personne ; absent : sonnet
 MODELE_CORRECTION = "claude-sonnet-5-5"
 OUTILS_AGENT = ["Read", "Write", "Edit", "Grep", "Glob", f"Bash({BABEL.name}/.venv/bin/python {BABEL.name}/outils/*)"]
 DUREE_MAX = 45 * 60            # secondes par agent
+
+
+def lecteur():
+    choix = LECTEUR.read_text(encoding="utf-8").strip() if LECTEUR.exists() else ""
+    return choix if choix in LECTEURS else "sonnet"
 
 
 def charger():
@@ -2723,8 +2736,8 @@ def traiter(d):
     rep, cout, sec = agent(f"babel: document seul. NOM = {nom} ; texte = {texte}. Suis {BABEL.name}/seul.md. Premier tour : "
                            f"lis ensemble, en parallèle, {BABEL.name}/CLAUDE.md, {BABEL.name}/seul.md et le texte en entier."
                            + (f" Consigne propre à ce document : {d['consigne']}" if d.get("consigne") else ""),
-                           MODELE_LECTURE, "ingestion", nom)
-    d.update(cout=round(cout, 2), agent_s=sec, reponse=rep[-300:])
+                           LECTEURS[lecteur()], "ingestion", nom)
+    d.update(lecteur=lecteur(), cout=round(cout, 2), agent_s=sec, reponse=rep[-300:])
     st = statut(nom)
     if st == "ouverte":                           # l'agent s'est arrêté avant la fin : le programme tente de clore
         outil("ingerer.py", "finir", nom)
@@ -2864,12 +2877,19 @@ def suivre():
 
 def main():
     a = sys.argv[1:]
-    if not a or a[0] not in ("ajouter", "etat", "suivre", "arreter", "tourner"):
+    if not a or a[0] not in ("ajouter", "etat", "suivre", "lecteur", "arreter", "tourner"):
         sys.exit(__doc__)
     if a[0] == "etat":
         return etat()
     if a[0] == "suivre":
         return suivre()
+    if a[0] == "lecteur":
+        if len(a) > 1:
+            if a[1] not in LECTEURS:
+                sys.exit("lecteur : sonnet ou opus")
+            F.mkdir(parents=True, exist_ok=True)
+            LECTEUR.write_text(a[1], encoding="utf-8")
+        return print(f"Lecteur : {lecteur()} ({LECTEURS[lecteur()]}), à partir du prochain document.")
     if a[0] == "arreter":
         F.mkdir(parents=True, exist_ok=True)
         STOP.write_text(maintenant())
