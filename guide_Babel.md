@@ -741,6 +741,9 @@ clos. Ne jamais ingérer soi-même dans la conversation ; une seule ingestion ou
   l'outil Bash en arrière-plan (run_in_background) : il écrit une ligne par document clos et se termine avec la
   file ; à la fin, transmettre le compte rendu en quelques lignes (clos, mis de côté et pourquoi, coût, ce que la
   personne doit trancher : doutes des relectures, points « to check » de log.md, concepts créés).
+- Si la personne donne une consigne propre à un document (« des citations courtes », « surtout le chapitre 3 »),
+  ou pour un livre collectif (attribuer chaque idée à l'auteur de sa section) : ajouter --consigne "…" à la
+  commande. Elle complète Babel/seul.md et ne l'allège jamais.
 - « babel: où en est-on » : file.py etat. « babel: arrête la file » : file.py arreter (après le document en cours).
 - Ne rien demander à la personne pendant la file. Un document fautif est mis de côté avec sa raison
   (Babel/ecartes.md) et la file continue ; une ingestion inachevée est suspendue avec ce qui manque ; tout cela
@@ -1028,7 +1031,7 @@ pour un lecteur qui n'a pas lu le texte. Seul, sans rien demander. Visée : 6 mi
 
 `outils/file.py` est le seul chemin d'entrée d'un document. Le Claude de la conversation ne fait que la lancer et rendre compte :
 
-1. `file.py ajouter …` met les documents dans `journal/file/file.json` et, si la file ne tourne pas, lance `file.py tourner` en arrière-plan, détaché de la conversation ; la commande rend la main aussitôt.
+1. `file.py ajouter …` met les documents dans `journal/file/file.json` et, si la file ne tourne pas, lance `file.py tourner` en arrière-plan, détaché de la conversation ; la commande rend la main aussitôt. `--consigne "…"` joint une consigne propre à ces documents (citations courtes, chapitre à privilégier, livre collectif).
 2. `file.py suivre`, lancé par Claude avec l'outil Bash en arrière-plan, écrit une ligne par document clos et se termine avec la file : Claude est alors prévenu et donne le compte rendu.
 3. Pour chaque document, dans l'ordre : préparation sans agent (texte, nom, `ingerer.py debut … --file`), un agent `claude-sonnet-5-5` qui suit `seul.md` jusqu'à `ingerer.py finir`, puis, une fois le document clos, `relire.py` (Opus, sans outils) et, s'il y a des fautes, un agent `claude-sonnet-5-5` qui suit `corriger.md`. Le suivant ne commence qu'après.
 4. Les agents sont lancés avec `claude -p`, sans session conservée, avec les réglages du projet, en mode `acceptEdits`, et avec pour seuls outils `Read`, `Write`, `Edit`, `Grep`, `Glob` et les programmes de `Babel/outils/`. Jamais `--dangerously-skip-permissions`.
@@ -2493,6 +2496,7 @@ if __name__ == "__main__":
                      lance en arrière-plan si elle ne tourne pas ; rend la main aussitôt. CHEMIN : un fichier de
                      Babel/sources/ (« Babel/sources/autres/x.pdf » ou « sources/autres/x.pdf »), un dossier de
                      sources/, ou le mot « nouveaux » (les documents sans fiche, d'après journal/a_ficher.txt).
+                     --consigne "…" (facultatif) : une consigne propre à ces documents, transmise à leur agent.
   Babel/.venv/bin/python Babel/outils/file.py etat       où en est-on : document en cours, faits, en attente, coût
   Babel/.venv/bin/python Babel/outils/file.py suivre     attend la fin de la file en écrivant une ligne par document
                      clos, puis le compte rendu (à lancer en arrière-plan par Claude, pour être prévenu)
@@ -2717,7 +2721,8 @@ def traiter(d):
             d.update(statut="en attente", raison="une autre ingestion est restée ouverte")
             return
     rep, cout, sec = agent(f"babel: document seul. NOM = {nom} ; texte = {texte}. Suis {BABEL.name}/seul.md. Premier tour : "
-                           f"lis ensemble, en parallèle, {BABEL.name}/CLAUDE.md, {BABEL.name}/seul.md et le texte en entier.",
+                           f"lis ensemble, en parallèle, {BABEL.name}/CLAUDE.md, {BABEL.name}/seul.md et le texte en entier."
+                           + (f" Consigne propre à ce document : {d['consigne']}" if d.get("consigne") else ""),
                            MODELE_LECTURE, "ingestion", nom)
     d.update(cout=round(cout, 2), agent_s=sec, reponse=rep[-300:])
     st = statut(nom)
@@ -2874,6 +2879,13 @@ def main():
     if not shutil.which("claude"):
         sys.exit("La commande « claude » (Claude Code en ligne de commande) est introuvable : la file ne peut pas lancer "
                  "ses agents. L'installer (guide, partie 6.1), puis recommencer.")
+    consigne = ""
+    if "--consigne" in a:
+        i = a.index("--consigne")
+        if i + 1 >= len(a):
+            sys.exit("--consigne attend un texte entre guillemets")
+        consigne = a[i + 1].strip()
+        del a[i:i + 2]
     e = charger()
     connus ={d["fichier"] for d in e["documents"] if d["statut"] in ("attente", "en cours", "clos", "déjà fiché")}
     neufs = [x for x in dict.fromkeys(a_ajouter(a[1:])) if x not in connus]
@@ -2887,7 +2899,8 @@ def main():
         print("À SIGNALER À LA PERSONNE — documents que Babel ne peut pas lire en l'état (demander un PDF, proposer son aide) :\n" + signaler)
     if not neufs and not tourne():
         return print("Aucun document lisible à ajouter à la file.")
-    e["documents"] += [{"fichier": x, "statut": "attente", "ajoute": maintenant()} for x in neufs]
+    e["documents"] += [{"fichier": x, "statut": "attente", "ajoute": maintenant(), **({"consigne": consigne} if consigne else {})}
+                       for x in neufs]
     sauver(e)
     if not tourne():
         F.mkdir(parents=True, exist_ok=True)
@@ -3002,7 +3015,7 @@ def relecture(slug):
     texte = texte_de(RACINE / s.get("texte", "?"))
     if not (fiche.is_file() and texte):
         sys.exit("fiche ou texte introuvable")
-    texte = texte if len(texte) < 300_000 else texte[:300_000] + "\n[… texte coupé]"
+    texte = texte if len(texte) < 1_000_000 else texte[:1_000_000] + "\n[… texte coupé]"
     avant = s.get("concepts_avant")                  # liste vide : wiki vide au départ, tout est nouveau
     crees = [p for p in sorted((W / "concepts").glob("*.md")) if avant is not None and p.stem not in set(avant) and slug in liens(texte_de(p))]
     regles = re.search(r"(?ms)^## Concept et thèse\n(.*?)(?=^## )", texte_de(BABEL / "CLAUDE.md"))
