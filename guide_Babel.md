@@ -66,11 +66,11 @@ Les fiches sont rédigées en anglais par défaut ; les citations restent dans l
 
 Une archive n'est pas faite que de textes. L'index et les fiches, eux, se construisent à partir de mots : un document d'une autre nature entre donc dans Babel avec un texte qui le représente.
 
-- **Une présentation** s'exporte en PDF. Babel lit le texte des diapositives ; si un schéma ou une image compte, demandez à Claude de le décrire.
+- **Une présentation** s'exporte en PDF. Babel lit le texte des diapositives ; demandez à Claude de décrire les schémas et les images.
 - **Une image**, ou une série, reçoit une description écrite par Claude : ce qu'on voit, les inscriptions, le contexte, et à part les interprétations. Vous la corrigez et vous ajoutez ce que l'image ne dit pas : l'auteur, la date, la provenance.
 - **Un son ou un film** entre par sa transcription, avec des repères de temps.
 
-Vous pouvez demander à Claude d'établir lui-même ces descriptions et ces transcriptions avant de faire entrer les documents dans Babel ; pour un son ou un film, il vous dira s'il faut d'abord installer un outil. Une prochaine version de Babel pourra automatiser ce travail.
+Vous pouvez demander à Claude d'établir lui-même ces descriptions et ces transcriptions avant de faire entrer les documents dans Babel ; pour un son ou un film, il vous dira s'il faut d'abord installer un outil. Vous pouvez aussi lui demander, une fois pour toutes, de le faire d'office (la partie 2 donne le message à envoyer). Une prochaine version de Babel pourra automatiser ce travail.
 
 Ces documents rejoignent ensuite les autres : une photographie, une conférence enregistrée et une page de philosophie peuvent se retrouver dans la même fiche de concept.
 
@@ -187,7 +187,7 @@ Ne faites rien pour l'instant : ces gestes sont repris dans l'ordre à la partie
 | Vos documents | Ce qui se passe |
 |---|---|
 | PDF, Word récent (`.docx`), texte, EPUB, pages web, RTF, OpenDocument (`.odt`) | lus directement |
-| PowerPoint, Keynote, Pages, Excel, Numbers, ancien Word (`.doc`) | Claude vous les signale et vous demande un PDF ; il peut vous guider, ou le faire lui-même si votre ordinateur le permet. D'une présentation, seul le texte des diapositives est lu : pour un schéma ou une image, demandez une description |
+| PowerPoint, Keynote, Pages, Excel, Numbers, ancien Word (`.doc`) | Claude vous les signale et vous demande un PDF ; il peut vous guider, ou le faire lui-même si votre ordinateur le permet. D'une présentation, seul le texte des diapositives est lu : demandez à Claude de décrire les schémas et les images |
 | PDF scanné (des photos de pages, sans texte) | Claude vous le signale et propose une reconnaissance de texte |
 | Images | Claude écrit une description, que vous corrigez |
 | Sons, films | il faut une transcription : demandez à Claude de l'établir, ou déposez la vôtre |
@@ -211,16 +211,29 @@ Un PDF que vous fabriquez se range **à côté de l'original, sous le même nom*
 - il tient le catalogue, la carte et le journal, et contrôle la cohérence ;
 - il repère les documents que vous ajoutez ensuite, et les traite par la file.
 
-## Images, sons, films
+## Présentations, images, sons, films
 
-L'index ne lit que du texte. **CLAUDE** donne donc à chaque image (ou série cohérente) un fichier compagnon de même nom suivi de `.md` :
+L'index ne lit que du texte. Babel vous signale donc les présentations à exporter en PDF, les images sans description et les enregistrements sans transcription, et les laisse de côté en attendant. **Demandez à Claude de s'en charger** : il range le résultat à côté de l'original, dans un fichier compagnon de même nom suivi de `.md` :
 
 ```
 sources/autres/images/atlas-planche12.jpg
 sources/autres/images/atlas-planche12.jpg.md
 ```
 
-Ce fichier contient l'auteur, la date, la provenance, la situation des droits, puis **une description** (ce qu'on voit, les inscriptions, le contexte) et, à part, les rapprochements et interprétations. **VOUS** corrigez la description et apportez ce que l'image ne dit pas (provenance, date, droits). Pour un son ou un film : une transcription ou un relevé, avec des repères de temps.
+- **Une présentation.** Le PDF ne donne à Babel que le texte des diapositives. Demandez à Claude un fichier compagnon, un seul pour toute la présentation, qui reprend dans l'ordre le texte de chaque diapositive et la description de ses schémas et de ses images. La présentation aura une seule fiche, comme un livre ou un article.
+- **Une image**, ou une série cohérente : l'auteur, la date, la provenance, les droits, puis une description (ce qu'on voit, les inscriptions, le contexte) et, à part, les interprétations.
+- **Un son ou un film** : la transcription, avec des repères de temps. Claude vous dira s'il faut d'abord installer un outil.
+
+**VOUS** corrigez ces textes et vous y ajoutez ce que le document ne dit pas : qui, où, quand.
+
+**Pour que Claude le fasse d'office**, sans vous le demander à chaque fois, donnez-lui la règle une fois pour toutes :
+
+```
+babel: désormais, quand je dépose une présentation, une image, un son ou
+un film, écris toi-même la description ou la transcription, puis mets le
+document dans la file, sans me le demander. Note cette règle dans
+Babel/CLAUDE.md.
+```
 
 ## Droits et confidentialité
 
@@ -703,10 +716,15 @@ citations, recopiées dans la langue du texte) :
 Les liens sont relatifs, et la phrase qui les porte dit la relation. Une de mes
 traductions (source, type translation) est reliée à la fiche de l'original.
 
-## Images, sons, films
+## Présentations, images, sons, films
 Chaque image ou série reçoit un fichier compagnon nom.ext.md (auteur, date,
 provenance, droits, description ; interprétations à part). Son et film :
 transcription avec repères de temps. La fiche cite le compagnon dans texts.
+Présentation : regarder chaque diapositive du PDF et écrire un compagnon nom.pdf.md qui contient, diapositive par
+diapositive, TOUT son texte et la description de ses schémas et images : l'agent lit ce fichier à la place du PDF.
+Un seul compagnon et une seule fiche par présentation. Document de ce genre sans compagnon : proposer de l'écrire
+avant de l'ajouter à la file. Si la personne demande que ce soit fait d'office, noter sa règle dans « Mes exigences »
+et l'appliquer sans redemander ; seule l'installation d'un outil demande encore son accord.
 
 ## Droits
 Tout ce qui est dans Babel/sources/ est indexé. Noter la situation des droits dans
