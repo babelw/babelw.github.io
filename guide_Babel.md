@@ -62,6 +62,18 @@ Les documents ne sont jamais modifiés. Vous pouvez parcourir le wiki sans Claud
 
 Les fiches sont rédigées en anglais par défaut ; les citations restent dans la langue du texte, et Claude vous parle dans la vôtre. Ce choix protège la qualité : Sonnet, le modèle de Claude qui lit les documents et écrit les fiches, traduit moins bien qu'il ne lit, et lui imposer une autre langue peut rendre les fiches moins justes et moins claires. Vous pouvez toujours choisir comme lecteur Opus, un modèle plus puissant, au prix d'une lecture environ deux fois plus coûteuse.
 
+### Présentations, images, sons et films
+
+Une archive n'est pas faite que de textes. L'index et les fiches, eux, se construisent à partir de mots : un document d'une autre nature entre donc dans Babel avec un texte qui le représente.
+
+- **Une présentation** s'exporte en PDF. Babel lit le texte des diapositives ; si un schéma ou une image compte, demandez à Claude de le décrire.
+- **Une image**, ou une série, reçoit une description écrite par Claude : ce qu'on voit, les inscriptions, le contexte, et à part les interprétations. Vous la corrigez et vous ajoutez ce que l'image ne dit pas : l'auteur, la date, la provenance.
+- **Un son ou un film** entre par sa transcription, avec des repères de temps.
+
+Vous pouvez demander à Claude d'établir lui-même ces descriptions et ces transcriptions avant de faire entrer les documents dans Babel ; pour un son ou un film, il vous dira s'il faut d'abord installer un outil. Une prochaine version de Babel pourra automatiser ce travail.
+
+Ces documents rejoignent ensuite les autres : une photographie, une conférence enregistrée et une page de philosophie peuvent se retrouver dans la même fiche de concept.
+
 ## Le RAG : retrouver par le sens
 
 **RAG** signifie *Retrieval-Augmented Generation*, « génération augmentée par la recherche » : avant de répondre, Claude va chercher des passages dans vos documents et s'appuie sur eux. Il se sert pour cela de l'index sémantique, qui contient **le texte intégral de vos documents**, et pas seulement les fiches du wiki. L'index se construit et s'utilise ainsi :
@@ -175,10 +187,10 @@ Ne faites rien pour l'instant : ces gestes sont repris dans l'ordre à la partie
 | Vos documents | Ce qui se passe |
 |---|---|
 | PDF, Word récent (`.docx`), texte, EPUB, pages web, RTF, OpenDocument (`.odt`) | lus directement |
-| PowerPoint, Keynote, Pages, Excel, Numbers, ancien Word (`.doc`) | Claude vous les signale et vous demande un PDF ; il peut vous guider, ou le faire lui-même si votre ordinateur le permet |
+| PowerPoint, Keynote, Pages, Excel, Numbers, ancien Word (`.doc`) | Claude vous les signale et vous demande un PDF ; il peut vous guider, ou le faire lui-même si votre ordinateur le permet. D'une présentation, seul le texte des diapositives est lu : pour un schéma ou une image, demandez une description |
 | PDF scanné (des photos de pages, sans texte) | Claude vous le signale et propose une reconnaissance de texte |
 | Images | Claude écrit une description, que vous corrigez |
-| Sons, films | Claude propose une transcription |
+| Sons, films | il faut une transcription : demandez à Claude de l'établir, ou déposez la vôtre |
 | Fichier abîmé, vide ou protégé par un mot de passe | Claude vous le signale et vous demande une version lisible |
 
 Un PDF que vous fabriquez se range **à côté de l'original, sous le même nom** (`cours.pptx`, `cours.pdf`). L'original reste là, et Claude ne vous en reparle plus. Les documents lisibles n'attendent pas les autres.
